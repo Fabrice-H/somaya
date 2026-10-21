@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect } from "react";
 import { useEditor, EditorContent } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import Link from "@tiptap/extension-link";
@@ -85,6 +86,7 @@ export function RichTextEditor({
       }),
     ],
     content: value,
+    immediatelyRender: false,
     editable: !disabled,
     onUpdate: ({ editor }) => {
       onChange(editor.getHTML());
@@ -96,6 +98,14 @@ export function RichTextEditor({
       },
     },
   });
+
+  useEffect(() => {
+    if (!editor) return;
+    const next = value || "";
+    const current = editor.getHTML();
+    if (next === current || (next === "" && editor.isEmpty)) return;
+    editor.commands.setContent(next, { emitUpdate: false });
+  }, [editor, value]);
 
   if (!editor) {
     return null;
