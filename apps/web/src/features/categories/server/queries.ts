@@ -9,7 +9,7 @@ import { categoryIdSchema } from "../schemas";
 import { toAdminCategory } from "./mappers";
 import type { Category, CategoryOption } from "../types";
 
-export const getActiveCategories = unstable_cache(
+const loadActiveCategories = unstable_cache(
   () =>
     db.query.categories.findMany({
       where: eq(categories.isActive, true),
@@ -18,6 +18,15 @@ export const getActiveCategories = unstable_cache(
   ["active-categories"],
   { revalidate: 300, tags: [CATEGORIES_CACHE_TAG] }
 );
+
+export async function getActiveCategories() {
+  try {
+    return await loadActiveCategories();
+  } catch (error) {
+    console.error("Catégories indisponibles, menu réduit", error);
+    return [];
+  }
+}
 
 export const getCategoryBySlug = cache(async (slug: string) => {
   const category = await db.query.categories.findFirst({
