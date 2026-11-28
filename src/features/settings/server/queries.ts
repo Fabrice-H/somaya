@@ -1,7 +1,7 @@
 import "server-only";
 import { unstable_cache } from "next/cache";
 import { and, asc, eq, sql } from "drizzle-orm";
-import { categories, db, products } from "@/shared/lib/db";
+import { categories, db, products, storeSettings } from "@/shared/lib/db";
 import { assertAdmin } from "@/features/auth/server/session";
 import { CONTACT_DEFAULTS } from "@/shared/config/site";
 import { CATEGORIES_CACHE_TAG } from "@/features/categories/constants";
@@ -12,23 +12,33 @@ import { toStoreSettings } from "../utils";
 
 const withoutAt = (handle: string) => handle.replace(/^@/, "");
 
-export const getStoreContact = unstable_cache(
-  async (): Promise<StoreContact> => {
-    const settings = await db.query.storeSettings.findFirst();
-    return {
-      phone: settings?.phoneNumber || CONTACT_DEFAULTS.phone,
-      whatsapp: settings?.whatsappNumber || CONTACT_DEFAULTS.whatsapp,
-      email: settings?.email || null,
-      address: settings?.address || CONTACT_DEFAULTS.address,
-      hours: settings?.deliveryHours || CONTACT_DEFAULTS.hours,
-      instagram: withoutAt(settings?.instagramHandle || CONTACT_DEFAULTS.instagram),
-      facebook: settings?.facebookUrl || CONTACT_DEFAULTS.facebook,
-      tiktok: withoutAt(settings?.tiktokHandle || CONTACT_DEFAULTS.tiktok),
-    };
-  },
+type StoreSettingsRow = typeof storeSettings.$inferSelect;
+
+const toStoreContact = (settings?: StoreSettingsRow): StoreContact => ({
+  phone: settings?.phoneNumber || CONTACT_DEFAULTS.phone,
+  whatsapp: settings?.whatsappNumber || CONTACT_DEFAULTS.whatsapp,
+  email: settings?.email || null,
+  address: settings?.address || CONTACT_DEFAULTS.address,
+  hours: settings?.deliveryHours || CONTACT_DEFAULTS.hours,
+  instagram: withoutAt(settings?.instagramHandle || CONTACT_DEFAULTS.instagram),
+  facebook: settings?.facebookUrl || CONTACT_DEFAULTS.facebook,
+  tiktok: withoutAt(settings?.tiktokHandle || CONTACT_DEFAULTS.tiktok),
+});
+
+const loadStoreContact = unstable_cache(
+  async (): Promise<StoreContact> => toStoreContact(await db.query.storeSettings.findFirst()),
   ["store-contact"],
   { revalidate: 300, tags: [SETTINGS_CACHE_TAG] }
 );
+
+export async function getStoreContact(): Promise<StoreContact> {
+  try {
+    return await loadStoreContact();
+  } catch (error) {
+    console.error("Coordonnées boutique indisponibles, valeurs par défaut utilisées", error);
+    return toStoreContact();
+  }
+}
 
 export const getDeliveryFee = unstable_cache(
   async () => {
@@ -39,7 +49,7 @@ export const getDeliveryFee = unstable_cache(
   { revalidate: 300, tags: [SETTINGS_CACHE_TAG] }
 );
 
-export const getFooterCategories = unstable_cache(
+const loadFooterCategories = unstable_cache(
   async () => {
     const rows = await db
       .select({ id: categories.id, name: categories.name, slug: categories.slug })
@@ -54,6 +64,15 @@ export const getFooterCategories = unstable_cache(
   ["footer-categories"],
   { revalidate: 300, tags: [CATEGORIES_CACHE_TAG, PRODUCTS_CACHE_TAG] }
 );
+
+export async function getFooterCategories() {
+  try {
+    return await loadFooterCategories();
+  } catch (error) {
+    console.error("Catégories du pied de page indisponibles", error);
+    return [];
+  }
+}
 
 export async function getSettings(): Promise<StoreSettings | null> {
   await assertAdmin();
