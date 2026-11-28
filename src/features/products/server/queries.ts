@@ -35,20 +35,6 @@ export const getShopProducts = unstable_cache(
   CACHE_OPTIONS
 );
 
-export const getNewArrivals = unstable_cache(
-  async (limit: number) => {
-    const rows = await db.query.products.findMany({
-      where: eq(products.isActive, true),
-      with: summaryRelations(),
-      orderBy: [desc(products.isNew), desc(products.createdAt)],
-      limit,
-    });
-    return rows.map(toProductSummary);
-  },
-  ["new-arrivals"],
-  CACHE_OPTIONS
-);
-
 export const getLatestProducts = unstable_cache(
   async (limit: number) => {
     const rows = await db.query.products.findMany({
