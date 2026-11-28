@@ -5,7 +5,7 @@ import { revalidatePath, updateTag } from "next/cache";
 import { db, productColors } from "@/shared/lib/db";
 import { requireAdmin } from "@/features/auth/server/session";
 import { PRODUCTS_CACHE_TAG } from "@/features/products/constants";
-import { ADMIN_SETTINGS_PATH, COLORS_CACHE_TAG } from "../constants";
+import { ADMIN_COLORS_PATH, ADMIN_SETTINGS_PATH, COLORS_CACHE_TAG } from "../constants";
 import { colorIdSchema, colorSchema } from "../schemas";
 import { colorSlug } from "../utils";
 import type { ColorActionResult, ColorInput } from "../types";
@@ -15,6 +15,7 @@ const DUPLICATE = "Une couleur porte déjà ce nom";
 
 function revalidateColors() {
   revalidatePath(ADMIN_SETTINGS_PATH);
+  revalidatePath(ADMIN_COLORS_PATH);
   updateTag(COLORS_CACHE_TAG);
   updateTag(PRODUCTS_CACHE_TAG);
 }

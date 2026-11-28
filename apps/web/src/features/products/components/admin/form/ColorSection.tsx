@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { Field } from "@/shared/components/admin/ui/Field";
 import { ColorSwatch } from "@/features/colors/components/ColorSwatch";
-import { ADMIN_SETTINGS_PATH } from "@/features/colors/constants";
+import { ADMIN_COLORS_PATH } from "@/features/colors/constants";
 import type { ProductColor } from "@/features/colors/types";
 import { ADMIN_PRODUCTS_PATH } from "@/features/products/constants";
 import { useProductFormStore } from "@/features/products/stores/product-form-store";
@@ -32,7 +32,7 @@ export function ColorSection({ colors, linkOptions, currentId, variants }: Color
           label="Couleur du produit"
           hint={
             colors.length === 0
-              ? "Aucune couleur définie : ajoutez-en dans Réglages → Couleurs."
+              ? "Aucune couleur définie : créez-en dans le menu Couleurs."
               : "Un produit = une couleur. Les autres coloris sont des produits liés."
           }
         >
@@ -53,8 +53,8 @@ export function ColorSection({ colors, linkOptions, currentId, variants }: Color
             {selected && <ColorSwatch hex={selected.hex} size={28} title={selected.name} />}
           </div>
           {colors.length === 0 && (
-            <Link href={ADMIN_SETTINGS_PATH} className="help-som underline underline-offset-2">
-              Ouvrir les réglages
+            <Link href={ADMIN_COLORS_PATH} className="help-som underline underline-offset-2">
+              Gérer les couleurs
             </Link>
           )}
         </Field>

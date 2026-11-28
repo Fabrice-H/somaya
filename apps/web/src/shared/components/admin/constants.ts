@@ -5,6 +5,7 @@ import {
   LayoutDashboard,
   MessageCircle,
   Package,
+  Palette,
   Settings,
   ShoppingBag,
   Users,
@@ -17,6 +18,7 @@ export const ADMIN_NAVIGATION = [
     label: "Catalogue",
     items: [
       { name: "Produits", href: "/admin/produits", icon: Package },
+      { name: "Couleurs", href: "/admin/couleurs", icon: Palette },
       { name: "Lots de prix", href: "/admin/lots", icon: Layers },
       { name: "Catégories", href: "/admin/categories", icon: FolderOpen },
     ],
