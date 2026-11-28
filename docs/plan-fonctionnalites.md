@@ -542,3 +542,4 @@ Graphiques simples **sans nouvelle dépendance** (barres SVG / CSS) : chiffre d'
 | 7 Espace client | terminé (22/09/2026) — connexion par numéro WhatsApp ou e-mail, e-mail obligatoire et confirmation du mot de passe à l'inscription (28/11/2026) |
 | 8 Dashboard | terminé (23/09/2026) |
 | 9 Recette | à faire |
+| 10 Couleurs & déclinaisons | terminé (28/11/2026) — couleurs gérées dans Réglages → Couleurs, une couleur par produit, produits liés entre coloris (`color_group_id`), pastilles cliquables sur la fiche produit |

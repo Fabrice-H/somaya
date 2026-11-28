@@ -77,6 +77,8 @@ export const products = pgTable(
     categoryId: uuid("category_id").references(() => categories.id, { onDelete: "set null" }),
     images: jsonb("images").$type<string[]>().default([]),
     colors: jsonb("colors").$type<string[]>().default([]),
+    colorId: uuid("color_id").references(() => productColors.id, { onDelete: "set null" }),
+    colorGroupId: uuid("color_group_id"),
     sizes: jsonb("sizes").$type<string[]>().default([]),
     material: varchar("material", { length: 255 }),
     stock: integer("stock").default(0).notNull(),
@@ -97,6 +99,7 @@ export const products = pgTable(
     index("idx_products_slug").on(table.slug),
     index("idx_products_featured").on(table.isFeatured),
     index("idx_products_created").on(table.createdAt),
+    index("idx_products_color_group").on(table.colorGroupId),
   ]
 );
 
@@ -408,6 +411,20 @@ export const vendiaDeliveries = pgTable(
   (table) => [index("idx_vendia_deliveries_status_next").on(table.status, table.nextAttemptAt)]
 );
 
+export const productColors = pgTable(
+  "product_colors",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    name: varchar("name", { length: 100 }).notNull(),
+    slug: varchar("slug", { length: 100 }).notNull().unique(),
+    hex: varchar("hex", { length: 7 }).notNull(),
+    position: integer("position").default(0).notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (table) => [index("idx_product_colors_position").on(table.position)]
+);
+
 export const storeSettings = pgTable("store_settings", {
   id: uuid("id").primaryKey().default("00000000-0000-0000-0000-000000000001"),
   storeName: varchar("store_name", { length: 255 }).default("SO'MAYA").notNull(),
@@ -565,7 +582,15 @@ export const productsRelations = relations(products, ({ one, many }) => ({
     fields: [products.categoryId],
     references: [categories.id],
   }),
+  color: one(productColors, {
+    fields: [products.colorId],
+    references: [productColors.id],
+  }),
   lots: many(productLots),
+}));
+
+export const productColorsRelations = relations(productColors, ({ many }) => ({
+  products: many(products),
 }));
 
 export const productLotsRelations = relations(productLots, ({ one }) => ({
@@ -646,6 +671,8 @@ export type Product = typeof products.$inferSelect;
 export type NewProduct = typeof products.$inferInsert;
 
 export type ProductLot = typeof productLots.$inferSelect;
+export type ProductColor = typeof productColors.$inferSelect;
+export type NewProductColor = typeof productColors.$inferInsert;
 export type NewProductLot = typeof productLots.$inferInsert;
 
 export type DeliveryZone = typeof deliveryZones.$inferSelect;
@@ -697,5 +724,9 @@ export type AboutCollection = typeof aboutCollections.$inferSelect;
 export type NewAboutCollection = typeof aboutCollections.$inferInsert;
 
 export type ProductWithCategory = Product & { category: Category | null };
-export type ProductWithCategoryAndLots = Product & { category: Category | null; lots: ProductLot[] };
+export type ProductWithCategoryAndLots = Product & {
+  category: Category | null;
+  lots: ProductLot[];
+  color?: ProductColor | null;
+};
 export type OrderWithItems = Order & { items: OrderItem[]; deliveryZone: DeliveryZone | null };

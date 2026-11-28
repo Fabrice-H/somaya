@@ -23,6 +23,8 @@ export const DEFAULT_PRODUCT_INPUT: ProductInput = {
   category_id: null,
   images: [],
   colors: [],
+  color_id: null,
+  variant_of: null,
   sizes: [],
   material: null,
   stock: 0,
@@ -34,19 +36,5 @@ export const DEFAULT_PRODUCT_INPUT: ProductInput = {
   is_bestseller: false,
   sort_order: 0,
 };
-
-export const COLORS = [
-  { value: "orange", label: "Orange" },
-  { value: "rouge", label: "Rouge" },
-  { value: "violet", label: "Violet" },
-  { value: "bleu", label: "Bleu" },
-  { value: "noir", label: "Noir" },
-  { value: "blanc", label: "Blanc" },
-  { value: "creme", label: "Crème" },
-  { value: "camel", label: "Camel" },
-  { value: "vert", label: "Vert" },
-  { value: "or", label: "Or" },
-  { value: "gris", label: "Gris" },
-] as const;
 
 export const SIZES = ["XS", "S", "M", "L", "XL", "XXL", "Unique"] as const;

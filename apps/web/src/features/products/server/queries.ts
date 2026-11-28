@@ -3,16 +3,19 @@ import { cache } from "react";
 import { unstable_cache } from "next/cache";
 import { and, asc, desc, eq, inArray, ne } from "drizzle-orm";
 import { db, productLots, products } from "@/shared/lib/db";
+import { byPosition } from "@/features/colors/utils";
 import { sanitizeRichText } from "@/shared/lib/rich-text";
 import { assertAdmin } from "@/features/auth/server/session";
 import { PRODUCTS_CACHE_TAG } from "../constants";
-import { toAdminProduct, toProductSummary, toShopProduct } from "./mappers";
+import { toAdminProduct, toProductSummary, toShopProduct, toVariantSummary } from "./mappers";
+import type { ProductLinkOption, ProductVariantSummary } from "../types";
 
 const CACHE_OPTIONS = { revalidate: 120, tags: [PRODUCTS_CACHE_TAG] };
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 const summaryRelations = () => ({
   category: true as const,
+  color: true as const,
   lots: {
     where: eq(productLots.isAvailable, true),
     orderBy: [asc(productLots.sortOrder)],
@@ -80,6 +83,29 @@ export async function getRelatedProducts(productId: string, categoryId: string |
   return rows.map(toProductSummary);
 }
 
+export async function getColorVariants(product: {
+  id: string;
+  colorGroupId: string | null;
+}): Promise<ProductVariantSummary[]> {
+  if (!product.colorGroupId) return [];
+  const rows = await db.query.products.findMany({
+    where: and(eq(products.colorGroupId, product.colorGroupId), eq(products.isActive, true)),
+    columns: { id: true, name: true, slug: true, images: true },
+    with: { color: true },
+  });
+  return rows
+    .sort((a, b) =>
+      a.color && b.color
+        ? byPosition(a.color, b.color)
+        : a.color
+          ? -1
+          : b.color
+            ? 1
+            : a.name.localeCompare(b.name, "fr")
+    )
+    .map(toVariantSummary);
+}
+
 export async function getProductsByIds(ids: string[]) {
   if (ids.length === 0) return [];
   const rows = await db.query.products.findMany({
@@ -97,10 +123,20 @@ export async function getActiveProductSlugs() {
 export async function getAdminProducts() {
   await assertAdmin();
   const rows = await db.query.products.findMany({
-    with: { category: true },
+    with: { category: true, color: true },
     orderBy: [desc(products.createdAt)],
   });
   return rows.map(toAdminProduct);
+}
+
+export async function getAdminProductOptions(): Promise<ProductLinkOption[]> {
+  await assertAdmin();
+  const rows = await db.query.products.findMany({
+    columns: { id: true, name: true },
+    with: { color: { columns: { name: true } } },
+    orderBy: [asc(products.name)],
+  });
+  return rows.map((row) => ({ id: row.id, name: row.name, color: row.color?.name ?? null }));
 }
 
 export async function getAdminProduct(id: string) {
@@ -108,7 +144,16 @@ export async function getAdminProduct(id: string) {
   if (!UUID_PATTERN.test(id)) return null;
   const row = await db.query.products.findFirst({
     where: eq(products.id, id),
-    with: { category: true },
+    with: { category: true, color: true },
   });
-  return row ? toAdminProduct(row) : null;
+  if (!row) return null;
+  const siblings = row.colorGroupId
+    ? await db.query.products.findMany({
+        where: and(eq(products.colorGroupId, row.colorGroupId), ne(products.id, row.id)),
+        columns: { id: true, name: true, slug: true, images: true },
+        with: { color: true },
+        orderBy: [asc(products.name)],
+      })
+    : [];
+  return { ...toAdminProduct(row), variants: siblings.map(toVariantSummary) };
 }

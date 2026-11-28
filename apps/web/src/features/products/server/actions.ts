@@ -1,5 +1,6 @@
 "use server";
 
+import { randomUUID } from "node:crypto";
 import { after } from "next/server";
 import { revalidatePath, updateTag } from "next/cache";
 import { eq } from "drizzle-orm";
@@ -45,6 +46,7 @@ function toColumns(data: ProductValues): Partial<NewProduct> {
     categoryId: data.category_id === undefined ? undefined : data.category_id || null,
     images: data.images,
     colors: data.colors,
+    colorId: data.color_id === undefined ? undefined : data.color_id || null,
     sizes: data.sizes,
     material: data.material === undefined ? undefined : data.material || null,
     stock: data.stock,
@@ -57,6 +59,20 @@ function toColumns(data: ProductValues): Partial<NewProduct> {
     sortOrder: data.sort_order,
   };
   return Object.fromEntries(Object.entries(columns).filter(([, value]) => value !== undefined));
+}
+
+async function resolveColorGroup(variantOf: string | null | undefined, selfId?: string) {
+  if (variantOf === undefined) return undefined;
+  if (!variantOf) return null;
+  const target = await db.query.products.findFirst({
+    where: eq(products.id, variantOf),
+    columns: { id: true, colorGroupId: true },
+  });
+  if (!target || target.id === selfId) return undefined;
+  if (target.colorGroupId) return target.colorGroupId;
+  const groupId = randomUUID();
+  await db.update(products).set({ colorGroupId: groupId }).where(eq(products.id, target.id));
+  return groupId;
 }
 
 function isUniqueViolation(error: unknown): boolean {
@@ -77,9 +93,16 @@ export async function createProduct(input: ProductInput): Promise<ProductActionR
 
   try {
     const slug = await generateUniqueSlug(parsed.data.name);
+    const colorGroupId = await resolveColorGroup(parsed.data.variant_of);
     const [created] = await db
       .insert(products)
-      .values({ ...toColumns(parsed.data), name: parsed.data.name, price: String(parsed.data.price), slug })
+      .values({
+        ...toColumns(parsed.data),
+        name: parsed.data.name,
+        price: String(parsed.data.price),
+        slug,
+        ...(colorGroupId !== undefined && { colorGroupId }),
+      })
       .returning({ id: products.id });
 
     revalidateProducts();
@@ -108,10 +131,16 @@ export async function updateProduct(id: string, input: Partial<ProductInput>): P
 
     const { name } = sentFields;
     const slug = name && name !== current.name ? await generateUniqueSlug(name, parsedId.data) : undefined;
+    const colorGroupId = await resolveColorGroup(sentFields.variant_of, parsedId.data);
 
     await db
       .update(products)
-      .set({ ...toColumns(sentFields), ...(slug && { slug }), updatedAt: new Date() })
+      .set({
+        ...toColumns(sentFields),
+        ...(slug && { slug }),
+        ...(colorGroupId !== undefined && { colorGroupId }),
+        updatedAt: new Date(),
+      })
       .where(eq(products.id, parsedId.data));
 
     revalidateProducts(parsedId.data);

@@ -4,12 +4,10 @@ import { useState } from "react";
 import { Field } from "@/shared/components/admin/ui/Field";
 import { useProductFormStore } from "@/features/products/stores/product-form-store";
 import { parseList, toNonNegativeInt } from "@/features/products/utils";
-import { ColorPicker } from "./ColorPicker";
 import { FormSection } from "./FormSection";
 
 export function StockSection() {
   const stock = useProductFormStore((s) => s.form.stock);
-  const colors = useProductFormStore((s) => s.form.colors);
   const sizes = useProductFormStore((s) => s.form.sizes);
   const material = useProductFormStore((s) => s.form.material);
   const sku = useProductFormStore((s) => s.form.sku);
@@ -68,11 +66,6 @@ export function StockSection() {
             className="input-som"
           />
         </Field>
-      </div>
-      <div className="mt-6">
-        <p className="label-som">Couleurs (optionnel)</p>
-        <ColorPicker value={colors} onChange={(next) => setField("colors", next)} />
-        <p className="help-som m-0">Touchez une couleur pour l&rsquo;ajouter ou la retirer.</p>
       </div>
     </FormSection>
   );

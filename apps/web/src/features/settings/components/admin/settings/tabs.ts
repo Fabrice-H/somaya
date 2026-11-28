@@ -3,6 +3,7 @@ export const SETTINGS_TABS = [
   { value: "contact", label: "Contact" },
   { value: "livraison", label: "Livraison" },
   { value: "apparence", label: "Apparence" },
+  { value: "couleurs", label: "Couleurs" },
   { value: "hero", label: "Hero banner" },
   { value: "temoignages", label: "Témoignages" },
   { value: "automatisations", label: "Automatisations" },

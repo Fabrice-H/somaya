@@ -7,9 +7,11 @@ import { useProductFormStore } from "@/features/products/stores/product-form-sto
 import { useProductSubmit } from "@/features/products/hooks/useProductSubmit";
 import { useDeleteProduct } from "@/features/products/hooks/useDeleteProduct";
 import { ADMIN_PRODUCTS_PATH } from "@/features/products/constants";
-import type { CategoryOption, Product } from "@/features/products/types";
+import type { ProductColor } from "@/features/colors/types";
+import type { CategoryOption, Product, ProductLinkOption } from "@/features/products/types";
 import { DeleteProductDialog } from "../DeleteProductDialog";
 import { AdvancedSection } from "./AdvancedSection";
+import { ColorSection } from "./ColorSection";
 import { InfoSection } from "./InfoSection";
 import { PhotosSection } from "./PhotosSection";
 import { PriceSection } from "./PriceSection";
@@ -21,9 +23,11 @@ import { VisibilitySection } from "./VisibilitySection";
 interface ProductFormProps {
   product?: Product;
   categories: CategoryOption[];
+  colors: ProductColor[];
+  linkOptions: ProductLinkOption[];
 }
 
-export function ProductForm({ product, categories }: ProductFormProps) {
+export function ProductForm({ product, categories, colors, linkOptions }: ProductFormProps) {
   const router = useRouter();
   const initialize = useProductFormStore((s) => s.initialize);
   const name = useProductFormStore((s) => s.form.name);
@@ -54,6 +58,12 @@ export function ProductForm({ product, categories }: ProductFormProps) {
           <InfoSection categories={categories} isEditMode={isEditMode} />
           <PriceSection />
           <StockSection />
+          <ColorSection
+            colors={colors}
+            linkOptions={linkOptions}
+            currentId={product?.id}
+            variants={product?.variants ?? []}
+          />
           <VisibilitySection />
           <AdvancedSection />
         </div>

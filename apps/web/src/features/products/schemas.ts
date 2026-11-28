@@ -27,6 +27,8 @@ export const productSchema = z.object({
     .max(PRODUCT_MAX_IMAGES, `Maximum ${PRODUCT_MAX_IMAGES} images`)
     .default([]),
   colors: z.array(z.string().max(50).transform(sanitizeText)).max(20, "Maximum 20 couleurs").default([]),
+  color_id: z.string().uuid("Couleur invalide").optional().nullable(),
+  variant_of: z.string().uuid("Produit lié invalide").optional().nullable(),
   sizes: z.array(z.string().max(20).transform(sanitizeText)).max(10, "Maximum 10 tailles").default([]),
   material: z
     .string()

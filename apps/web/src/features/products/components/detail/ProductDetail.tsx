@@ -7,8 +7,10 @@ import { RichTextViewer } from "@/shared/components/rich-text/RichTextViewer";
 import { QuantityStepper } from "@/shared/components/ui/QuantityStepper";
 import { formatPrice } from "@/shared/lib/format";
 import type { ProductWithCategoryAndLots } from "@/shared/lib/db/schema";
+import type { ProductVariantSummary } from "../../types";
 import { useProductPurchase } from "../../hooks/useProductPurchase";
 import { discountPercent } from "../../utils";
+import { ColorVariants } from "./ColorVariants";
 import { LotPicker } from "./LotPicker";
 import { OptionPicker } from "./OptionPicker";
 import { ProductGallery } from "./ProductGallery";
@@ -22,7 +24,12 @@ function productBadge(product: ProductWithCategoryAndLots, discount: number) {
   return null;
 }
 
-export function ProductDetail({ product }: { product: ProductWithCategoryAndLots }) {
+type ProductDetailProps = {
+  product: ProductWithCategoryAndLots;
+  variants?: ProductVariantSummary[];
+};
+
+export function ProductDetail({ product, variants = [] }: ProductDetailProps) {
   const purchase = useProductPurchase(product);
   const isWishlisted = useWishlistStore((state) => state.productIds.includes(product.id));
   const toggleWishlist = useWishlistStore((state) => state.toggle);
@@ -103,11 +110,16 @@ export function ProductDetail({ product }: { product: ProductWithCategoryAndLots
           )}
 
           <div className="mt-8 flex flex-col gap-7">
+            <ColorVariants
+              currentId={product.id}
+              currentColor={product.color ? { name: product.color.name, hex: product.color.hex } : null}
+              variants={variants}
+            />
             {purchase.hasLots ? (
               <LotPicker lots={purchase.lotOptions} selected={purchase.selectedItem} onSelect={purchase.selectItem} />
             ) : (
               <>
-                {purchase.colors.length > 0 && (
+                {purchase.colors.length > 0 && !product.colorId && (
                   <OptionPicker
                     label="Couleur"
                     options={purchase.colors}

@@ -3,6 +3,8 @@
 import { useState } from "react";
 import { AutomationsTab } from "@/features/automations/components/admin/AutomationsTab";
 import type { AutomationsOverview } from "@/features/automations/types";
+import { ColorsManager } from "@/features/colors/components/admin/ColorsManager";
+import type { ProductColor } from "@/features/colors/types";
 import { HeroBannerForm } from "@/features/home/components/admin/HeroBannerForm";
 import type { HeroBannerData } from "@/features/home/types";
 import { TestimonialsManager } from "@/features/testimonials/components/admin/TestimonialsManager";
@@ -23,9 +25,10 @@ type SettingsClientProps = {
   testimonials: TestimonialData[];
   heroBanner: HeroBannerData | null;
   automations: AutomationsOverview;
+  colors: ProductColor[];
 };
 
-export function SettingsClient({ settings, testimonials, heroBanner, automations }: SettingsClientProps) {
+export function SettingsClient({ settings, testimonials, heroBanner, automations, colors }: SettingsClientProps) {
   const { form, updateField, submit, isPending, message } = useSettingsForm(settings);
   const [activeTab, setActiveTab] = useState<SettingsTab>("boutique");
 
@@ -47,6 +50,8 @@ export function SettingsClient({ settings, testimonials, heroBanner, automations
             <SaveBar isPending={isPending} message={message} onSave={submit} />
           </div>
         )}
+
+        {activeTab === "couleurs" && <ColorsManager initialData={colors} />}
 
         {activeTab === "hero" && <HeroBannerForm data={heroBanner} />}
 
