@@ -5,7 +5,6 @@ export const HOME_LIMITS = {
   categories: 5,
   latest: 10,
   featured: 8,
-  newArrivals: 8,
   bestsellers: 4,
   testimonials: 6,
 } as const;
