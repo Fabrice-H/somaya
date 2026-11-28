@@ -69,7 +69,7 @@ export function GuestDialog({ open, onClose, next = "/commande", onBeforeNavigat
         </p>
         <form onSubmit={submit} noValidate className="mt-6">
           <label htmlFor="guest-phone" className="label-som">
-            Téléphone
+            Numéro de téléphone (WhatsApp)
           </label>
           <div className="input-group-som">
             <span className="inline-flex items-center gap-1.5">

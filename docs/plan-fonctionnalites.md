@@ -538,6 +538,6 @@ Graphiques simples **sans nouvelle dépendance** (barres SVG / CSS) : chiffre d'
 | 4 Notifications | en cours : webhook WhatsApp Cloud API, journal des conversations, réponse d'absence (05/10/2026) ; connecteur Vendia (07/10/2026) : commandes créée/confirmée/expédiée/livrée et nouvelle cliente envoyées signées (HMAC + horodatage + clé d'idempotence) au webhook boutique, journal `vendia_deliveries`, reprise des échecs par le cron `reconcile` ; alertes équipe et assistante IA à venir |
 | 5 Automatisations | terminé (23/09/2026) — `notify.vendia` activable dans Réglages (07/10/2026) |
 | 6 Paiement Jèko | code terminé (idempotence, anti-doublon, réconciliation cron) ; test réel sur Vercel à faire |
-| 7 Espace client | terminé (22/09/2026) |
+| 7 Espace client | terminé (22/09/2026) — connexion par numéro WhatsApp ou e-mail, e-mail obligatoire et confirmation du mot de passe à l'inscription (28/11/2026) |
 | 8 Dashboard | terminé (23/09/2026) |
 | 9 Recette | à faire |

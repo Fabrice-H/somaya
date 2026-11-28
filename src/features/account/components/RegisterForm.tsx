@@ -24,7 +24,7 @@ export function RegisterForm({ next = "", orderNumber = "", defaults = {} }: Reg
     <AuthCard
       eyebrow="Espace client"
       title="Créer mon compte"
-      text="Votre numéro de téléphone devient votre identifiant. Vos points fidélité y sont rattachés."
+      text="Votre numéro WhatsApp devient votre identifiant, vos points fidélité y sont rattachés. Vous pourrez aussi vous connecter avec votre e-mail."
       footer={
         <>
           Déjà un compte ?{" "}
@@ -67,7 +67,7 @@ export function RegisterForm({ next = "", orderNumber = "", defaults = {} }: Reg
         </div>
         <CheckoutField
           id="phone"
-          label="Téléphone"
+          label="Numéro de téléphone (WhatsApp)"
           required
           error={errors.phone}
           hint="Le même numéro que pour vos commandes."
@@ -88,7 +88,13 @@ export function RegisterForm({ next = "", orderNumber = "", defaults = {} }: Reg
             </div>
           )}
         </CheckoutField>
-        <CheckoutField id="email" label="Email" error={errors.email} hint="Facultatif.">
+        <CheckoutField
+          id="email"
+          label="Email"
+          required
+          error={errors.email}
+          hint="Vous pourrez aussi vous connecter avec."
+        >
           {(props) => (
             <input
               {...props}
@@ -109,6 +115,9 @@ export function RegisterForm({ next = "", orderNumber = "", defaults = {} }: Reg
           hint={`Au moins ${PASSWORD_MIN_LENGTH} caractères.`}
         >
           {(props) => <PasswordInput {...props} name="password" autoComplete="new-password" />}
+        </CheckoutField>
+        <CheckoutField id="confirmPassword" label="Confirmer le mot de passe" required error={errors.confirmPassword}>
+          {(props) => <PasswordInput {...props} name="confirmPassword" autoComplete="new-password" />}
         </CheckoutField>
         <button type="submit" disabled={isPending} className="btn-primary w-full disabled:opacity-60">
           {isPending ? "Création…" : "Créer mon compte"}

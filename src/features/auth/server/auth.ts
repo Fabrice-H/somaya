@@ -4,6 +4,7 @@ import { eq } from "drizzle-orm";
 import { adminUsers, customers, db } from "@/shared/lib/db";
 import { normalizePhone } from "@/shared/lib/phone";
 import { verifyGuestToken } from "@/features/account/server/guest-token";
+import { findCustomerByIdentifier } from "./customer-lookup";
 import { SESSION_MAX_AGE_SECONDS } from "../constants";
 import { customerLoginSchema, guestLoginSchema, loginSchema } from "../schemas";
 import { TIMING_SAFE_HASH, verifyPassword } from "./password";
@@ -23,10 +24,9 @@ async function authorizeAdmin(credentials: unknown) {
 async function authorizeCustomer(credentials: unknown) {
   const parsed = customerLoginSchema.safeParse(credentials);
   if (!parsed.success) return null;
-  const phone = normalizePhone(parsed.data.phone);
-  if (!phone) return null;
 
-  const customer = await db.query.customers.findFirst({ where: eq(customers.phone, phone) });
+  const lookup = await findCustomerByIdentifier(parsed.data.identifier);
+  const customer = lookup.kind === "found" ? lookup.customer : null;
   const valid = await verifyPassword(parsed.data.password, customer?.passwordHash ?? TIMING_SAFE_HASH);
   if (!customer?.passwordHash || !valid) return null;
 
@@ -73,7 +73,7 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
       id: "customer",
       name: "Espace client",
       credentials: {
-        phone: { label: "Téléphone", type: "tel" },
+        identifier: { label: "Téléphone ou e-mail", type: "text" },
         password: { label: "Mot de passe", type: "password" },
       },
       authorize: safely("Customer", authorizeCustomer),

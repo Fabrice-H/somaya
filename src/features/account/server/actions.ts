@@ -9,6 +9,7 @@ import { normalizePhone } from "@/shared/lib/phone";
 import { consumeRateLimit, getClientIp, resetRateLimit } from "@/shared/lib/rate-limit";
 import { LOGIN_RATE_LIMIT } from "@/features/auth/constants";
 import { signIn, signOut } from "@/features/auth/server/auth";
+import { findCustomerByIdentifier, isEmailTaken } from "@/features/auth/server/customer-lookup";
 import { hashPassword, verifyPassword } from "@/features/auth/server/password";
 import { emitEvent } from "@/features/events/server/events";
 import {
@@ -32,6 +33,7 @@ import { createGuestToken } from "./guest-token";
 import { getCustomerSession } from "./session";
 
 const TOO_MANY_ATTEMPTS = "Trop de tentatives. Réessayez dans quelques minutes.";
+const EMAIL_TAKEN = "Cet e-mail est déjà utilisé par un autre compte.";
 
 const fieldErrorsOf = (issues: { path: PropertyKey[]; message: string }[]) =>
   issues.reduce<Record<string, string[]>>((acc, issue) => {
@@ -51,7 +53,16 @@ const keep = (values: Record<string, string>) =>
   Object.fromEntries(Object.entries(values).filter(([key]) => !SECRET_FIELDS.has(key)));
 
 export async function registerAction(_previous: AccountFormState, formData: FormData): Promise<AccountFormState> {
-  const values = formValues(formData, ["firstName", "lastName", "phone", "email", "password", "orderNumber", "next"]);
+  const values = formValues(formData, [
+    "firstName",
+    "lastName",
+    "phone",
+    "email",
+    "password",
+    "confirmPassword",
+    "orderNumber",
+    "next",
+  ]);
   const parsed = registerSchema.safeParse(values);
   if (!parsed.success) return { fieldErrors: fieldErrorsOf(parsed.error.issues), values: keep(values) };
 
@@ -60,10 +71,13 @@ export async function registerAction(_previous: AccountFormState, formData: Form
     return { error: TOO_MANY_ATTEMPTS, values: keep(values) };
 
   const phone = normalizePhone(parsed.data.phone)!;
-  const email = parsed.data.email || null;
+  const email = parsed.data.email;
   const existing = await db.query.customers.findFirst({ where: eq(customers.phone, phone) });
   if (existing?.passwordHash) {
     return { fieldErrors: { phone: ["Un compte existe déjà avec ce numéro. Connectez-vous."] }, values: keep(values) };
+  }
+  if (await isEmailTaken(email, existing?.id)) {
+    return { fieldErrors: { email: [EMAIL_TAKEN] }, values: keep(values) };
   }
 
   const passwordHash = await hashPassword(parsed.data.password);
@@ -78,7 +92,7 @@ export async function registerAction(_previous: AccountFormState, formData: Form
         passwordHash,
         isGuest: false,
         accountCreatedAt: existing.accountCreatedAt ?? now,
-        email: existing.email ?? email,
+        email,
         firstName: existing.firstName || parsed.data.firstName,
         lastName: existing.lastName || parsed.data.lastName,
         updatedAt: now,
@@ -118,7 +132,7 @@ export async function registerAction(_previous: AccountFormState, formData: Form
   if (created) await emitEvent({ type: "customer.created", customerId });
 
   try {
-    await signIn("customer", { phone, password: parsed.data.password, redirect: false });
+    await signIn("customer", { identifier: phone, password: parsed.data.password, redirect: false });
   } catch (error) {
     if (error instanceof AuthError) {
       return { error: "Compte créé, mais la connexion a échoué. Connectez-vous.", values: keep(values) };
@@ -130,22 +144,25 @@ export async function registerAction(_previous: AccountFormState, formData: Form
 }
 
 export async function customerLoginAction(_previous: AccountFormState, formData: FormData): Promise<AccountFormState> {
-  const values = formValues(formData, ["phone", "password", "next"]);
+  const values = formValues(formData, ["identifier", "password", "next"]);
   const parsed = loginFormSchema.safeParse(values);
   if (!parsed.success) return { fieldErrors: fieldErrorsOf(parsed.error.issues), values: keep(values) };
 
-  const phone = normalizePhone(parsed.data.phone)!;
+  const identifier = parsed.data.identifier;
   const ip = await getClientIp();
-  const keys = [`customer-login:ip:${ip}`, `customer-login:phone:${phone}`];
+  const keys = [`customer-login:ip:${ip}`, `customer-login:id:${identifier.toLowerCase()}`];
   if (!keys.every((key) => consumeRateLimit(key, LOGIN_RATE_LIMIT))) {
     return { error: TOO_MANY_ATTEMPTS, values: keep(values) };
   }
 
-  const account = await db.query.customers.findFirst({
-    where: eq(customers.phone, phone),
-    columns: { passwordHash: true, isGuest: true },
-  });
-  if (account?.isGuest && !account.passwordHash) {
+  const lookup = await findCustomerByIdentifier(identifier);
+  if (lookup.kind === "ambiguous") {
+    return {
+      error: "Plusieurs comptes utilisent cet e-mail. Connectez-vous avec votre numéro de téléphone.",
+      values: keep(values),
+    };
+  }
+  if (lookup.kind === "found" && lookup.customer.isGuest && !lookup.customer.passwordHash) {
     return {
       error: "Ce numéro a un espace invité sans mot de passe. Continuez sans compte, puis créez votre mot de passe.",
       values: keep(values),
@@ -153,9 +170,9 @@ export async function customerLoginAction(_previous: AccountFormState, formData:
   }
 
   try {
-    await signIn("customer", { phone, password: parsed.data.password, redirect: false });
+    await signIn("customer", { identifier, password: parsed.data.password, redirect: false });
   } catch (error) {
-    if (error instanceof AuthError) return { error: "Numéro ou mot de passe incorrect", values: keep(values) };
+    if (error instanceof AuthError) return { error: "Identifiant ou mot de passe incorrect", values: keep(values) };
     throw error;
   }
 
@@ -175,6 +192,9 @@ export async function updateProfileAction(_previous: AccountFormState, formData:
   const values = formValues(formData, ["firstName", "lastName", "email", "address", "commune"]);
   const parsed = profileSchema.safeParse(values);
   if (!parsed.success) return { fieldErrors: fieldErrorsOf(parsed.error.issues), values };
+  if (parsed.data.email && (await isEmailTaken(parsed.data.email, customer.id))) {
+    return { fieldErrors: { email: [EMAIL_TAKEN] }, values };
+  }
 
   await db
     .update(customers)
@@ -297,7 +317,7 @@ export async function setPasswordAction(_previous: AccountFormState, formData: F
     .where(eq(customers.id, customer.id));
 
   try {
-    await signIn("customer", { phone: customer.phone, password: parsed.data.newPassword, redirect: false });
+    await signIn("customer", { identifier: customer.phone, password: parsed.data.newPassword, redirect: false });
   } catch (error) {
     if (!(error instanceof AuthError)) throw error;
   }
