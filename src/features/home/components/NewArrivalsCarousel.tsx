@@ -11,7 +11,7 @@ type NewArrivalsCarouselProps = {
 };
 
 const ARROW =
-  "absolute top-[38%] z-10 hidden h-11 w-11 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full bg-white text-[var(--som-ink)] shadow-[0_6px_18px_-8px_rgba(0,0,0,0.35)] transition-opacity hover:bg-[var(--som-primary)] hover:text-white disabled:cursor-default disabled:opacity-0 md:flex";
+  "absolute top-1/2 z-10 hidden h-11 w-11 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full bg-white text-[var(--som-ink)] shadow-[0_6px_18px_-8px_rgba(0,0,0,0.35)] transition-opacity hover:bg-[var(--som-primary)] hover:text-white disabled:cursor-default disabled:opacity-0 md:flex";
 
 export function NewArrivalsCarousel({ products }: NewArrivalsCarouselProps) {
   const trackRef = useRef<HTMLUListElement>(null);
@@ -96,11 +96,11 @@ export function NewArrivalsCarousel({ products }: NewArrivalsCarouselProps) {
       </button>
       <ul
         ref={trackRef}
-        className="m-0 flex list-none snap-x snap-mandatory gap-3 overflow-x-auto scroll-smooth p-0 pb-2 [-ms-overflow-style:none] [scrollbar-width:none] md:gap-6 [&::-webkit-scrollbar]:hidden"
+        className="m-0 grid list-none snap-x snap-mandatory grid-flow-col grid-rows-2 auto-cols-[72%] gap-x-3 gap-y-8 overflow-x-auto scroll-smooth p-0 pb-2 [-ms-overflow-style:none] [scrollbar-width:none] sm:auto-cols-[46%] md:auto-cols-[31.5%] md:gap-x-6 md:gap-y-10 lg:auto-cols-[calc(25%-18px)] [&::-webkit-scrollbar]:hidden"
       >
         {products.map((product, index) => (
-          <li key={product.id} className="w-[72%] shrink-0 snap-start sm:w-[46%] md:w-[31.5%] lg:w-[calc(25%-18px)]">
-            <ProductCard product={product} priority={index < 2} />
+          <li key={product.id} className="min-w-0 snap-start">
+            <ProductCard product={product} priority={index < 4} />
           </li>
         ))}
       </ul>
