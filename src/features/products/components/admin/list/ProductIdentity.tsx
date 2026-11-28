@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Badge } from "@/shared/components/admin/ui/Badge";
+import { ColorSwatch } from "@/features/colors/components/ColorSwatch";
 import { ADMIN_PRODUCTS_PATH } from "@/features/products/constants";
 import type { Product } from "@/features/products/types";
 import { ProductThumb } from "./ProductThumb";
@@ -16,8 +17,15 @@ export function ProductIdentity({ product }: { product: Product }) {
         >
           {product.name}
         </Link>
-        <p className="m-0 mt-0.5 truncate text-[12px] font-light text-[var(--som-gray)]">
+        <p className="m-0 mt-0.5 flex items-center gap-1.5 truncate text-[12px] font-light text-[var(--som-gray)]">
           {product.category?.name || "Sans catégorie"}
+          {product.color && (
+            <>
+              <span aria-hidden>·</span>
+              <ColorSwatch hex={product.color.hex} size={10} />
+              {product.color.name}
+            </>
+          )}
         </p>
         {hasTags && (
           <div className="mt-1.5 flex flex-wrap gap-1">

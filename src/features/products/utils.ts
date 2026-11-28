@@ -152,6 +152,8 @@ export function toProductInput(product: Product): ProductInput {
     category_id: product.category_id,
     images: product.images,
     colors: product.colors,
+    color_id: product.color_id,
+    variant_of: product.variants[0]?.id ?? null,
     sizes: product.sizes,
     material: product.material,
     stock: product.stock,

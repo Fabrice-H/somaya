@@ -1,5 +1,25 @@
-import type { Category, Product as ProductRow, ProductWithCategoryAndLots } from "@/shared/lib/db/schema";
-import type { Product, ProductSummary, ShopProduct } from "../types";
+import type {
+  Category,
+  Product as ProductRow,
+  ProductColor as ProductColorRow,
+  ProductWithCategoryAndLots,
+} from "@/shared/lib/db/schema";
+import type { Product, ProductColorRef, ProductSummary, ProductVariantSummary, ShopProduct } from "../types";
+
+export const toColorRef = (color: ProductColorRow | null | undefined): ProductColorRef | null =>
+  color ? { id: color.id, name: color.name, slug: color.slug, hex: color.hex } : null;
+
+export function toVariantSummary(
+  product: Pick<ProductRow, "id" | "name" | "slug" | "images"> & { color?: ProductColorRow | null }
+): ProductVariantSummary {
+  return {
+    id: product.id,
+    name: product.name,
+    slug: product.slug,
+    image: product.images?.[0] ?? null,
+    color: toColorRef(product.color),
+  };
+}
 
 export function toProductSummary(product: ProductWithCategoryAndLots): ProductSummary {
   return {
@@ -32,7 +52,9 @@ export function toShopProduct(product: ProductWithCategoryAndLots): ShopProduct 
   return { ...toProductSummary(product), description: product.description };
 }
 
-export function toAdminProduct(product: ProductRow & { category: Category | null }): Product {
+export function toAdminProduct(
+  product: ProductRow & { category: Category | null; color?: ProductColorRow | null }
+): Product {
   return {
     id: product.id,
     name: product.name,
@@ -43,6 +65,10 @@ export function toAdminProduct(product: ProductRow & { category: Category | null
     category_id: product.categoryId,
     images: product.images ?? [],
     colors: product.colors ?? [],
+    color_id: product.colorId,
+    color_group_id: product.colorGroupId,
+    color: toColorRef(product.color),
+    variants: [],
     sizes: product.sizes ?? [],
     material: product.material,
     stock: product.stock,

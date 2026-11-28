@@ -31,7 +31,7 @@ export function VisibilitySection() {
   const setField = useProductFormStore((s) => s.setField);
 
   return (
-    <FormSection step={5} title="Visibilité" description="Choisissez où et comment le produit apparaît.">
+    <FormSection step={6} title="Visibilité" description="Choisissez où et comment le produit apparaît.">
       {FLAGS.map(({ key, title, description }) => (
         <SwitchRow
           key={key}

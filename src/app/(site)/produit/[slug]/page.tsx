@@ -3,7 +3,12 @@ import { notFound } from "next/navigation";
 import { ProductDetail } from "@/features/products/components/detail/ProductDetail";
 import { RelatedProducts } from "@/features/products/components/RelatedProducts";
 import { buildProductJsonLd, buildProductMetadata } from "@/features/products/seo";
-import { getActiveProductSlugs, getProductDetail, getRelatedProducts } from "@/features/products/server/queries";
+import {
+  getActiveProductSlugs,
+  getColorVariants,
+  getProductDetail,
+  getRelatedProducts,
+} from "@/features/products/server/queries";
 
 export const revalidate = 300;
 
@@ -30,7 +35,10 @@ export default async function ProductPage({ params }: Props) {
   const product = await getProductDetail(slug);
   if (!product) notFound();
 
-  const relatedProducts = await getRelatedProducts(product.id, product.categoryId);
+  const [relatedProducts, variants] = await Promise.all([
+    getRelatedProducts(product.id, product.categoryId),
+    getColorVariants(product),
+  ]);
 
   return (
     <>
@@ -38,7 +46,7 @@ export default async function ProductPage({ params }: Props) {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(buildProductJsonLd(product)).replace(/</g, "\\u003c") }}
       />
-      <ProductDetail product={product} />
+      <ProductDetail product={product} variants={variants} />
       <RelatedProducts products={relatedProducts} />
     </>
   );

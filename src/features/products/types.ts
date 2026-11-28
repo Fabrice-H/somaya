@@ -56,6 +56,27 @@ export interface ProductCategory {
   slug: string;
 }
 
+export interface ProductColorRef {
+  id: string;
+  name: string;
+  slug: string;
+  hex: string;
+}
+
+export interface ProductVariantSummary {
+  id: string;
+  name: string;
+  slug: string;
+  image: string | null;
+  color: ProductColorRef | null;
+}
+
+export interface ProductLinkOption {
+  id: string;
+  name: string;
+  color: string | null;
+}
+
 export interface Product {
   id: string;
   name: string;
@@ -66,6 +87,10 @@ export interface Product {
   category_id: string | null;
   images: string[];
   colors: string[];
+  color_id: string | null;
+  color_group_id: string | null;
+  color: ProductColorRef | null;
+  variants: ProductVariantSummary[];
   sizes: string[];
   material: string | null;
   stock: number;
@@ -91,6 +116,8 @@ export interface ProductInput {
   category_id?: string | null;
   images: string[];
   colors: string[];
+  color_id?: string | null;
+  variant_of?: string | null;
   sizes: string[];
   material?: string | null;
   stock: number;

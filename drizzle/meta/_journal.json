@@ -134,6 +134,13 @@
       "when": 1791353919586,
       "tag": "0018_vendia",
       "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1795867114718,
+      "tag": "0019_product_colors",
+      "breakpoints": true
     }
   ]
 }
