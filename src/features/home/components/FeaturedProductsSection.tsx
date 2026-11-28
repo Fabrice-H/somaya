@@ -12,7 +12,7 @@ export function FeaturedProductsSection({ products }: FeaturedProductsSectionPro
   }
 
   return (
-    <section id="nouveautes" className="bg-white px-4 py-14 md:px-8 md:py-20">
+    <section id="coups-de-coeur" className="bg-white px-4 py-14 md:px-8 md:py-20">
       <div className="mx-auto max-w-[1240px]">
         <div className="mb-10 text-center md:mb-12">
           <h2

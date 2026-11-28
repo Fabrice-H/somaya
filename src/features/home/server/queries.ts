@@ -4,7 +4,12 @@ import { eq } from "drizzle-orm";
 import { db, heroBanner } from "@/shared/lib/db";
 import { assertAdmin } from "@/features/auth/server/session";
 import { getActiveCategories } from "@/features/categories/server/queries";
-import { getBestsellers, getNewArrivals } from "@/features/products/server/queries";
+import {
+  getBestsellers,
+  getFeaturedProducts,
+  getLatestProducts,
+  getNewArrivals,
+} from "@/features/products/server/queries";
 import { getActiveTestimonials } from "@/features/testimonials/server/queries";
 import { HERO_BANNER_ID, HERO_CACHE_TAG, HOME_LIMITS } from "../constants";
 import type { HeroBannerContent, HeroBannerData } from "../types";
@@ -34,9 +39,11 @@ export const getHeroBannerContent = unstable_cache(
 );
 
 export async function getHomePageData() {
-  const [heroBanner, categories, newArrivals, bestsellers, testimonials] = await Promise.all([
+  const [heroBanner, categories, latest, featured, newArrivals, bestsellers, testimonials] = await Promise.all([
     getHeroBannerContent(),
     getActiveCategories(),
+    getLatestProducts(HOME_LIMITS.latest),
+    getFeaturedProducts(HOME_LIMITS.featured),
     getNewArrivals(HOME_LIMITS.newArrivals),
     getBestsellers(HOME_LIMITS.bestsellers),
     getActiveTestimonials(HOME_LIMITS.testimonials),
@@ -44,7 +51,8 @@ export async function getHomePageData() {
   return {
     heroBanner,
     categories: categories.slice(0, HOME_LIMITS.categories),
-    newArrivals,
+    latest,
+    featured: featured.length > 0 ? featured : newArrivals,
     bestsellers,
     testimonials,
   };
