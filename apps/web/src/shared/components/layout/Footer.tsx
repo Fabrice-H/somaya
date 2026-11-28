@@ -17,7 +17,6 @@ export async function Footer() {
   const shopLinks = [
     { label: "Nouveautés", href: "/#nouveautes" },
     ...categories.map((category) => ({ label: category.name, href: `/catalogue/${category.slug}` })),
-    { label: "Par budget", href: "/lots" },
     { label: "Toute la boutique", href: "/catalogue" },
   ];
 

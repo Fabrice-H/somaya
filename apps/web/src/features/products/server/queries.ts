@@ -49,6 +49,34 @@ export const getNewArrivals = unstable_cache(
   CACHE_OPTIONS
 );
 
+export const getLatestProducts = unstable_cache(
+  async (limit: number) => {
+    const rows = await db.query.products.findMany({
+      where: eq(products.isActive, true),
+      with: summaryRelations(),
+      orderBy: [desc(products.createdAt)],
+      limit,
+    });
+    return rows.map(toProductSummary);
+  },
+  ["latest-products"],
+  CACHE_OPTIONS
+);
+
+export const getFeaturedProducts = unstable_cache(
+  async (limit: number) => {
+    const rows = await db.query.products.findMany({
+      where: and(eq(products.isActive, true), eq(products.isFeatured, true)),
+      with: summaryRelations(),
+      orderBy: [asc(products.sortOrder), desc(products.createdAt)],
+      limit,
+    });
+    return rows.map(toProductSummary);
+  },
+  ["featured-products"],
+  CACHE_OPTIONS
+);
+
 export const getBestsellers = unstable_cache(
   async (limit: number) => {
     const rows = await db.query.products.findMany({

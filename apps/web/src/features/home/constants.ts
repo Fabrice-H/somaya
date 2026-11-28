@@ -3,10 +3,14 @@ export const HERO_CACHE_TAG = "hero-banner";
 
 export const HOME_LIMITS = {
   categories: 5,
+  latest: 10,
+  featured: 8,
   newArrivals: 8,
   bestsellers: 4,
   testimonials: 6,
 } as const;
+
+export const NEW_ARRIVALS_AUTOPLAY_MS = 4500;
 
 export const HERO_LAYOUTS = ["split", "centered", "fullwidth"] as const;
 export const HERO_OVERLAYS = {

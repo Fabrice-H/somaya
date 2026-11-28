@@ -1,0 +1,118 @@
+"use client";
+
+import { useCallback, useEffect, useRef, useState } from "react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ProductCard } from "@/features/products/components/ProductCard";
+import type { ProductSummary } from "@/features/products/types";
+import { NEW_ARRIVALS_AUTOPLAY_MS } from "../constants";
+
+type NewArrivalsCarouselProps = {
+  products: ProductSummary[];
+};
+
+const ARROW =
+  "absolute top-[38%] z-10 hidden h-11 w-11 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full bg-white text-[var(--som-ink)] shadow-[0_6px_18px_-8px_rgba(0,0,0,0.35)] transition-opacity hover:bg-[var(--som-primary)] hover:text-white disabled:cursor-default disabled:opacity-0 md:flex";
+
+export function NewArrivalsCarousel({ products }: NewArrivalsCarouselProps) {
+  const trackRef = useRef<HTMLUListElement>(null);
+  const [atStart, setAtStart] = useState(true);
+  const [atEnd, setAtEnd] = useState(false);
+  const pausedRef = useRef(false);
+
+  const updateEdges = useCallback(() => {
+    const track = trackRef.current;
+    if (!track) return;
+    setAtStart(track.scrollLeft <= 4);
+    setAtEnd(track.scrollLeft + track.clientWidth >= track.scrollWidth - 4);
+  }, []);
+
+  const step = useCallback(() => {
+    const track = trackRef.current;
+    const first = track?.firstElementChild as HTMLElement | null;
+    if (!track || !first) return 0;
+    const gap = parseFloat(getComputedStyle(track).columnGap || "0") || 0;
+    return first.offsetWidth + gap;
+  }, []);
+
+  const scrollByCards = useCallback(
+    (direction: 1 | -1) => {
+      trackRef.current?.scrollBy({ left: direction * step(), behavior: "smooth" });
+    },
+    [step]
+  );
+
+  useEffect(() => {
+    updateEdges();
+    const track = trackRef.current;
+    if (!track) return;
+    const onScroll = () => updateEdges();
+    track.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    return () => {
+      track.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
+  }, [updateEdges, products.length]);
+
+  useEffect(() => {
+    if (products.length < 2) return;
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+    if (reduced.matches) return;
+    const timer = setInterval(() => {
+      const track = trackRef.current;
+      if (!track || pausedRef.current || document.hidden) return;
+      const end = track.scrollLeft + track.clientWidth >= track.scrollWidth - 4;
+      if (end) track.scrollTo({ left: 0, behavior: "smooth" });
+      else track.scrollBy({ left: step(), behavior: "smooth" });
+    }, NEW_ARRIVALS_AUTOPLAY_MS);
+    return () => clearInterval(timer);
+  }, [products.length, step]);
+
+  const pause = () => {
+    pausedRef.current = true;
+  };
+  const resume = () => {
+    pausedRef.current = false;
+  };
+
+  return (
+    <div
+      className="relative"
+      onMouseEnter={pause}
+      onMouseLeave={resume}
+      onFocus={pause}
+      onBlur={resume}
+      onTouchStart={pause}
+      onTouchEnd={resume}
+    >
+      <button
+        type="button"
+        onClick={() => scrollByCards(-1)}
+        disabled={atStart}
+        aria-label="Nouveautés précédentes"
+        className={`${ARROW} -left-5 lg:-left-6`}
+      >
+        <ChevronLeft size={20} strokeWidth={1.5} aria-hidden />
+      </button>
+      <ul
+        ref={trackRef}
+        className="m-0 flex list-none snap-x snap-mandatory gap-3 overflow-x-auto scroll-smooth p-0 pb-2 [-ms-overflow-style:none] [scrollbar-width:none] md:gap-6 [&::-webkit-scrollbar]:hidden"
+      >
+        {products.map((product, index) => (
+          <li key={product.id} className="w-[72%] shrink-0 snap-start sm:w-[46%] md:w-[31.5%] lg:w-[calc(25%-18px)]">
+            <ProductCard product={product} priority={index < 2} />
+          </li>
+        ))}
+      </ul>
+      <button
+        type="button"
+        onClick={() => scrollByCards(1)}
+        disabled={atEnd}
+        aria-label="Nouveautés suivantes"
+        className={`${ARROW} -right-5 lg:-right-6`}
+      >
+        <ChevronRight size={20} strokeWidth={1.5} aria-hidden />
+      </button>
+    </div>
+  );
+}

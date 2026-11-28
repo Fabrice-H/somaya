@@ -2,17 +2,19 @@ import { BestSellersSection } from "@/features/home/components/BestSellersSectio
 import { CollectionsSection } from "@/features/home/components/CollectionsSection";
 import { FeaturedProductsSection } from "@/features/home/components/FeaturedProductsSection";
 import { HeroSection } from "@/features/home/components/HeroSection";
+import { NewArrivalsSection } from "@/features/home/components/NewArrivalsSection";
 import { getHomePageData } from "@/features/home/server/queries";
 import { TestimonialsSection } from "@/features/testimonials/components/TestimonialsSection";
 
 export default async function HomePage() {
-  const { heroBanner, categories, newArrivals, bestsellers, testimonials } = await getHomePageData();
+  const { heroBanner, categories, latest, featured, bestsellers, testimonials } = await getHomePageData();
 
   return (
     <>
       <HeroSection data={heroBanner} />
       <CollectionsSection categories={categories} />
-      <FeaturedProductsSection products={newArrivals} />
+      <NewArrivalsSection products={latest} />
+      <FeaturedProductsSection products={featured} />
       <BestSellersSection products={bestsellers} />
       <TestimonialsSection testimonials={testimonials} />
     </>

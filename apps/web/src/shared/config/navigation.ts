@@ -7,10 +7,7 @@ export const ANNOUNCEMENTS = [
   "Paiement à la livraison & Mobile Money",
 ];
 
-export const MAIN_NAV = [
-  { label: "Par budget", href: "/lots" },
-  { label: "La marque", href: "/a-propos" },
-];
+export const MAIN_NAV = [{ label: "La marque", href: "/a-propos" }];
 
 export const SHOP_SHORTCUTS = [
   { label: "Nouveautés", href: "/#nouveautes" },
@@ -20,7 +17,6 @@ export const SHOP_SHORTCUTS = [
 export const MOBILE_NAV_BEFORE = [{ label: "Toute la boutique", href: "/catalogue" }];
 
 export const MOBILE_NAV_AFTER = [
-  { label: "Par budget", href: "/lots" },
   { label: "La marque", href: "/a-propos" },
   { label: "Programme fidélité", href: "/fidelite" },
   { label: "Mes favoris", href: "/favoris" },
