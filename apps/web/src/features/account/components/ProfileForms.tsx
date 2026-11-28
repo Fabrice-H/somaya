@@ -49,7 +49,11 @@ export function ProfileForm({ customer }: { customer: AccountCustomer }) {
           )}
         </CheckoutField>
       </div>
-      <CheckoutField id="phoneDisplay" label="Téléphone" hint="Votre identifiant ; contactez-nous pour le modifier.">
+      <CheckoutField
+        id="phoneDisplay"
+        label="Numéro de téléphone (WhatsApp)"
+        hint="Votre identifiant ; contactez-nous pour le modifier."
+      >
         {(props) => <input {...props} value={formatPhone(customer.phone)} readOnly className="input-som opacity-70" />}
       </CheckoutField>
       <CheckoutField id="email" label="Email" error={errors.email}>

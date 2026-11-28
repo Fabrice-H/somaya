@@ -539,6 +539,6 @@ Graphiques simples **sans nouvelle dépendance** (barres SVG / CSS) : chiffre d'
 | 5 Automatisations | terminé (23/09/2026) — `notify.vendia` activable dans Réglages (07/10/2026) |
 | Architecture | monorepo (21/10/2026) : `apps/web` (site), `apps/api` (NestJS : webhooks Jèko/WhatsApp, crons, outbox → Vendia), `packages/db`, `packages/core` ; les routes `/api/cron`, `/api/payments`, `/api/whatsapp` et `/webhooks/*` ont quitté Next.js |
 | 6 Paiement Jèko | code terminé (idempotence, anti-doublon, réconciliation cron) ; test réel sur Vercel à faire |
-| 7 Espace client | terminé (22/09/2026) |
+| 7 Espace client | terminé (22/09/2026) — connexion par numéro WhatsApp ou e-mail, e-mail obligatoire et confirmation du mot de passe à l'inscription (28/11/2026) |
 | 8 Dashboard | terminé (23/09/2026) |
 | 9 Recette | à faire |

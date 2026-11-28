@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { phoneSchema } from "@/features/auth/schemas";
+import { emailSchema, identifierSchema, phoneSchema } from "@/features/auth/schemas";
 import { PASSWORD_MIN_LENGTH } from "./constants";
 
 const name = (label: string) => z.string().trim().min(1, `${label} est requis`).max(100, `${label} est trop long`);
@@ -12,23 +12,38 @@ export const passwordSchema = z
 export const optionalEmailSchema = z
   .string()
   .trim()
+  .toLowerCase()
   .max(255)
   .optional()
   .default("")
-  .refine((value) => value === "" || z.email().safeParse(value).success, "Email invalide");
+  .refine((value) => value === "" || emailSchema.safeParse(value).success, "Email invalide");
 
-export const registerSchema = z.object({
-  firstName: name("Le prénom"),
-  lastName: name("Le nom"),
-  phone: phoneSchema,
-  email: optionalEmailSchema,
-  password: passwordSchema,
-  orderNumber: z.string().trim().max(50).optional().default(""),
-  next: z.string().trim().max(200).optional().default(""),
-});
+export const requiredEmailSchema = z
+  .string()
+  .trim()
+  .toLowerCase()
+  .min(1, "L'e-mail est requis")
+  .max(255)
+  .pipe(z.email("Email invalide"));
+
+export const registerSchema = z
+  .object({
+    firstName: name("Le prénom"),
+    lastName: name("Le nom"),
+    phone: phoneSchema,
+    email: requiredEmailSchema,
+    password: passwordSchema,
+    confirmPassword: z.string().max(200),
+    orderNumber: z.string().trim().max(50).optional().default(""),
+    next: z.string().trim().max(200).optional().default(""),
+  })
+  .refine((data) => data.password === data.confirmPassword, {
+    path: ["confirmPassword"],
+    message: "Les deux mots de passe ne correspondent pas",
+  });
 
 export const loginFormSchema = z.object({
-  phone: phoneSchema,
+  identifier: identifierSchema,
   password: z.string().min(1, "Mot de passe requis").max(200),
   next: z.string().trim().max(200).optional().default(""),
 });

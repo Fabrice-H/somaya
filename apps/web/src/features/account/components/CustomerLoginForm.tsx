@@ -33,21 +33,25 @@ export function CustomerLoginForm({ next = "" }: { next?: string }) {
       <form action={formAction} noValidate className="space-y-5">
         <input type="hidden" name="next" value={next} />
         <FormMessage error={state.error} />
-        <CheckoutField id="phone" label="Téléphone" required error={errors.phone}>
+        <CheckoutField
+          id="identifier"
+          label="Numéro de téléphone (WhatsApp) ou e-mail"
+          required
+          error={errors.identifier}
+          hint="Le numéro WhatsApp de votre compte, ou l'e-mail renseigné dans vos informations."
+        >
           {(props) => (
-            <div className="input-group-som">
-              <span>+225</span>
-              <input
-                {...props}
-                name="phone"
-                type="tel"
-                inputMode="tel"
-                autoComplete="tel-national"
-                placeholder="07 00 00 00 00"
-                defaultValue={state.values?.phone}
-                className="input-som"
-              />
-            </div>
+            <input
+              {...props}
+              name="identifier"
+              type="text"
+              autoComplete="username"
+              autoCapitalize="none"
+              spellCheck={false}
+              placeholder="07 00 00 00 00 ou vous@exemple.com"
+              defaultValue={state.values?.identifier}
+              className="input-som"
+            />
           )}
         </CheckoutField>
         <CheckoutField id="password" label="Mot de passe" required error={errors.password}>
