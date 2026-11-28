@@ -93,6 +93,10 @@ export function GuestDialog({ open, onClose, next = "/commande", onBeforeNavigat
               {hasAccount && (
                 <Link
                   href={`${ACCOUNT_LOGIN_PATH}?next=${encodeURIComponent(next)}`}
+                  onClick={() => {
+                    onBeforeNavigate?.();
+                    onClose();
+                  }}
                   className="underline underline-offset-4"
                 >
                   Me connecter
