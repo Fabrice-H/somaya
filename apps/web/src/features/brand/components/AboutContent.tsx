@@ -59,7 +59,7 @@ export function AboutContent({ whatsapp }: { whatsapp: string }) {
       </section>
 
       <Story
-        image="/images/boss.jpg"
+        image="/images/fondatrice.jpg"
         imageAlt="La fondatrice de SO'MAYA"
         imagePosition="center top"
         eyebrowText="La fondatrice"
