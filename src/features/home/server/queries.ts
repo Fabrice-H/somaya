@@ -4,9 +4,14 @@ import { eq } from "drizzle-orm";
 import { db, heroBanner } from "@/shared/lib/db";
 import { assertAdmin } from "@/features/auth/server/session";
 import { getActiveCategories } from "@/features/categories/server/queries";
-import { getBestsellers, getFeaturedProducts, getLatestProducts } from "@/features/products/server/queries";
+import {
+  getBestsellers,
+  getFeaturedProducts,
+  getLatestProducts,
+  getProductsByCategorySlugs,
+} from "@/features/products/server/queries";
 import { getActiveTestimonials } from "@/features/testimonials/server/queries";
-import { HERO_BANNER_ID, HERO_CACHE_TAG, HOME_LIMITS } from "../constants";
+import { HERO_BANNER_ID, HERO_CACHE_TAG, HOME_LIMITS, HOME_UNIVERSES } from "../constants";
 import type { HeroBannerContent, HeroBannerData } from "../types";
 import { toHeroBannerData } from "../utils";
 
@@ -34,17 +39,22 @@ export const getHeroBannerContent = unstable_cache(
 );
 
 export async function getHomePageData() {
-  const [heroBanner, categories, latest, featured, bestsellers, testimonials] = await Promise.all([
+  const [heroBanner, categories, latest, featured, bestsellers, testimonials, universeProducts] = await Promise.all([
     getHeroBannerContent(),
     getActiveCategories(),
     getLatestProducts(HOME_LIMITS.latest),
     getFeaturedProducts(HOME_LIMITS.featured),
     getBestsellers(HOME_LIMITS.bestsellers),
     getActiveTestimonials(HOME_LIMITS.testimonials),
+    Promise.all(
+      HOME_UNIVERSES.map((universe) => getProductsByCategorySlugs([...universe.categorySlugs], HOME_LIMITS.universe))
+    ),
   ]);
+  const universes = HOME_UNIVERSES.map((universe, index) => ({ ...universe, products: universeProducts[index] }));
   return {
     heroBanner,
-    categories,
+    universes,
+    categories: categories.slice(0, HOME_LIMITS.categories),
     latest,
     featured,
     bestsellers,

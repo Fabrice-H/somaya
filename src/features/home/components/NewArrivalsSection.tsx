@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { ProductSummary } from "@/features/products/types";
-import { NewArrivalsCarousel } from "./NewArrivalsCarousel";
+import { ProductCarousel } from "./ProductCarousel";
 
 interface NewArrivalsSectionProps {
   products: ProductSummary[];
@@ -38,7 +38,7 @@ export function NewArrivalsSection({ products }: NewArrivalsSectionProps) {
             Tout voir
           </Link>
         </div>
-        <NewArrivalsCarousel products={products} />
+        <ProductCarousel products={products} label="Nouveautés" rows={2} />
       </div>
     </section>
   );
