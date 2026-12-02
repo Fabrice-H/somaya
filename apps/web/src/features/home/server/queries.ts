@@ -44,7 +44,7 @@ export async function getHomePageData() {
   ]);
   return {
     heroBanner,
-    categories: categories.slice(0, HOME_LIMITS.categories),
+    categories,
     latest,
     featured,
     bestsellers,

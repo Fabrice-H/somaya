@@ -2,7 +2,6 @@ export const HERO_BANNER_ID = "00000000-0000-0000-0000-000000000003";
 export const HERO_CACHE_TAG = "hero-banner";
 
 export const HOME_LIMITS = {
-  categories: 5,
   latest: 12,
   featured: 8,
   bestsellers: 4,
@@ -10,6 +9,33 @@ export const HOME_LIMITS = {
 } as const;
 
 export const NEW_ARRIVALS_AUTOPLAY_MS = 4500;
+
+export const HOME_UNIVERSES = [
+  {
+    key: "vetements",
+    title: "Vêtements",
+    eyebrow: "Pour elle et pour lui",
+    href: "/catalogue?q=v%C3%AAtements",
+    categorySlugs: ["femmes", "hommes"],
+    fallbackImage: "/images/so_maya_ci_1718012343_3387255504255434625_13316418128-1819c16c.jpg",
+  },
+  {
+    key: "sacs",
+    title: "Sacs",
+    eyebrow: "Sacs à main et pochettes",
+    href: "/catalogue/sacs",
+    categorySlugs: ["sacs"],
+    fallbackImage: "/images/so_maya_ci_1763665764_3770224151622122471_13316418128.jpg",
+  },
+  {
+    key: "montres",
+    title: "Montres",
+    eyebrow: "Femme et homme",
+    href: "/catalogue?q=montres",
+    categorySlugs: ["montres-femme", "montres-homme"],
+    fallbackImage: "/images/646052596_1498385462288033_6860984962415097710_n.jpg",
+  },
+] as const;
 
 export const HERO_LAYOUTS = ["split", "centered", "fullwidth"] as const;
 export const HERO_OVERLAYS = {
