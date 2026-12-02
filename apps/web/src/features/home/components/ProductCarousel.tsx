@@ -6,14 +6,16 @@ import { ProductCard } from "@/features/products/components/ProductCard";
 import type { ProductSummary } from "@/features/products/types";
 import { NEW_ARRIVALS_AUTOPLAY_MS } from "../constants";
 
-type NewArrivalsCarouselProps = {
+type ProductCarouselProps = {
   products: ProductSummary[];
+  label: string;
+  rows?: 1 | 2;
 };
 
 const ARROW =
   "absolute top-1/2 z-10 hidden h-11 w-11 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full bg-white text-[var(--som-ink)] shadow-[0_6px_18px_-8px_rgba(0,0,0,0.35)] transition-opacity hover:bg-[var(--som-primary)] hover:text-white disabled:cursor-default disabled:opacity-0 md:flex";
 
-export function NewArrivalsCarousel({ products }: NewArrivalsCarouselProps) {
+export function ProductCarousel({ products, label, rows = 1 }: ProductCarouselProps) {
   const trackRef = useRef<HTMLUListElement>(null);
   const [atStart, setAtStart] = useState(true);
   const [atEnd, setAtEnd] = useState(false);
@@ -89,18 +91,18 @@ export function NewArrivalsCarousel({ products }: NewArrivalsCarouselProps) {
         type="button"
         onClick={() => scrollByCards(-1)}
         disabled={atStart}
-        aria-label="Nouveautés précédentes"
+        aria-label={`${label} : précédents`}
         className={`${ARROW} -left-5 lg:-left-6`}
       >
         <ChevronLeft size={20} strokeWidth={1.5} aria-hidden />
       </button>
       <ul
         ref={trackRef}
-        className="m-0 grid list-none snap-x snap-mandatory grid-flow-col grid-rows-2 auto-cols-[72%] gap-x-3 gap-y-8 overflow-x-auto scroll-smooth p-0 pb-2 [-ms-overflow-style:none] [scrollbar-width:none] sm:auto-cols-[46%] md:auto-cols-[31.5%] md:gap-x-6 md:gap-y-10 lg:auto-cols-[calc(25%-18px)] [&::-webkit-scrollbar]:hidden"
+        className={`m-0 grid list-none snap-x snap-mandatory grid-flow-col ${rows === 2 ? "grid-rows-2" : "grid-rows-1"} auto-cols-[72%] gap-x-3 gap-y-8 overflow-x-auto scroll-smooth p-0 pb-2 [-ms-overflow-style:none] [scrollbar-width:none] sm:auto-cols-[46%] md:auto-cols-[31.5%] md:gap-x-6 md:gap-y-10 lg:auto-cols-[calc(25%-18px)] [&::-webkit-scrollbar]:hidden`}
       >
         {products.map((product, index) => (
           <li key={product.id} className="min-w-0 snap-start">
-            <ProductCard product={product} priority={index < 4} />
+            <ProductCard product={product} priority={index < rows * 2} />
           </li>
         ))}
       </ul>
@@ -108,7 +110,7 @@ export function NewArrivalsCarousel({ products }: NewArrivalsCarouselProps) {
         type="button"
         onClick={() => scrollByCards(1)}
         disabled={atEnd}
-        aria-label="Nouveautés suivantes"
+        aria-label={`${label} : suivants`}
         className={`${ARROW} -right-5 lg:-right-6`}
       >
         <ChevronRight size={20} strokeWidth={1.5} aria-hidden />

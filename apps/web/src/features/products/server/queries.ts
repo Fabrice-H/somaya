@@ -2,7 +2,7 @@ import "server-only";
 import { cache } from "react";
 import { unstable_cache } from "next/cache";
 import { and, asc, desc, eq, inArray, ne } from "drizzle-orm";
-import { db, productLots, products } from "@/shared/lib/db";
+import { categories, db, productLots, products } from "@/shared/lib/db";
 import { byPosition } from "@/features/colors/utils";
 import { sanitizeRichText } from "@/shared/lib/rich-text";
 import { assertAdmin } from "@/features/auth/server/session";
@@ -60,6 +60,27 @@ export const getFeaturedProducts = unstable_cache(
     return rows.map(toProductSummary);
   },
   ["featured-products"],
+  CACHE_OPTIONS
+);
+
+export const getProductsByCategorySlugs = unstable_cache(
+  async (slugs: string[], limit: number) => {
+    if (slugs.length === 0) return [];
+    const rows = await db.query.products.findMany({
+      where: and(
+        eq(products.isActive, true),
+        inArray(
+          products.categoryId,
+          db.select({ id: categories.id }).from(categories).where(inArray(categories.slug, slugs))
+        )
+      ),
+      with: summaryRelations(),
+      orderBy: [asc(products.sortOrder), desc(products.createdAt)],
+      limit,
+    });
+    return rows.map(toProductSummary);
+  },
+  ["products-by-categories"],
   CACHE_OPTIONS
 );
 
