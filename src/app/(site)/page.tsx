@@ -1,8 +1,8 @@
 import { BestSellersSection } from "@/features/home/components/BestSellersSection";
-import { CollectionsSection } from "@/features/home/components/CollectionsSection";
 import { FeaturedProductsSection } from "@/features/home/components/FeaturedProductsSection";
 import { HeroSection } from "@/features/home/components/HeroSection";
 import { NewArrivalsSection } from "@/features/home/components/NewArrivalsSection";
+import { UniversesSection } from "@/features/home/components/UniversesSection";
 import { getHomePageData } from "@/features/home/server/queries";
 import { TestimonialsSection } from "@/features/testimonials/components/TestimonialsSection";
 
@@ -12,7 +12,7 @@ export default async function HomePage() {
   return (
     <>
       <HeroSection data={heroBanner} />
-      <CollectionsSection categories={categories} />
+      <UniversesSection categories={categories} />
       <NewArrivalsSection products={latest} />
       <FeaturedProductsSection products={featured} />
       <BestSellersSection products={bestsellers} />
