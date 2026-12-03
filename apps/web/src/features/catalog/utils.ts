@@ -21,6 +21,10 @@ export function matchesFilters(product: ShopProduct, filters: CatalogueFilters):
   return true;
 }
 
+function sitePosition(product: ShopProduct): number {
+  return product.sortOrder > 0 ? product.sortOrder : Number.MAX_SAFE_INTEGER;
+}
+
 export function compareProducts(sortBy: SortOption) {
   return (a: ShopProduct, b: ShopProduct) => {
     const stockOrder = Number(isOutOfStock(a)) - Number(isOutOfStock(b));
@@ -33,7 +37,7 @@ export function compareProducts(sortBy: SortOption) {
       case "name":
         return a.name.localeCompare(b.name, "fr");
       default:
-        return (b.createdAt ?? "").localeCompare(a.createdAt ?? "");
+        return sitePosition(a) - sitePosition(b) || (b.createdAt ?? "").localeCompare(a.createdAt ?? "");
     }
   };
 }

@@ -2,6 +2,12 @@ import { z } from "zod";
 import { PRODUCT_MAX_IMAGES } from "./constants";
 import { isHttpUrl, sanitizeSlug, sanitizeText } from "./utils";
 
+export const productSortOrderSchema = z
+  .number()
+  .int("L'ordre doit être un entier")
+  .min(0, "L'ordre ne peut pas être négatif")
+  .max(10_000, "Ordre trop élevé");
+
 export const productSchema = z.object({
   name: z
     .string()
@@ -53,14 +59,11 @@ export const productSchema = z.object({
   is_featured: z.boolean().default(false),
   is_new: z.boolean().default(false),
   is_bestseller: z.boolean().default(false),
-  sort_order: z
-    .number()
-    .int("L'ordre doit être un entier")
-    .min(0, "L'ordre ne peut pas être négatif")
-    .max(10_000, "Ordre trop élevé")
-    .default(0),
+  sort_order: productSortOrderSchema.default(0),
 });
 
 export const productUpdateSchema = productSchema.partial();
 
 export const productIdSchema = z.string().uuid("ID de produit invalide");
+
+export const productOrderSchema = z.array(productIdSchema).min(1).max(1000);

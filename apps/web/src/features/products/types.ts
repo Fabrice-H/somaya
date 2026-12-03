@@ -18,6 +18,7 @@ export type ProductSummary = {
   isBestseller: boolean;
   isFeatured: boolean;
   stock?: number;
+  sortOrder: number;
   createdAt?: string;
   category: { id: string; name: string; slug: string } | null;
   lots: ProductSummaryLot[];

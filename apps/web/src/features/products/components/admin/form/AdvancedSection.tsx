@@ -68,7 +68,11 @@ export function AdvancedSection() {
             className="input-som tabular-nums"
           />
         </Field>
-        <Field id="product-sort-order" label="Ordre d'affichage" hint="Les petits nombres apparaissent en premier.">
+        <Field
+          id="product-sort-order"
+          label="Position sur le site"
+          hint="1 apparaît en premier, 0 classe le produit par date d'ajout après les produits positionnés. Vous pouvez aussi glisser-déposer les produits depuis la liste."
+        >
           <input
             id="product-sort-order"
             type="number"

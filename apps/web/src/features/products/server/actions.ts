@@ -3,7 +3,7 @@
 import { randomUUID } from "node:crypto";
 import { after } from "next/server";
 import { revalidatePath, updateTag } from "next/cache";
-import { eq } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 import { z } from "zod";
 import { db, products } from "@/shared/lib/db";
 import type { NewProduct } from "@/shared/lib/db/schema";
@@ -12,7 +12,7 @@ import { generateSlug } from "@/shared/lib/utils";
 import { requireAdmin } from "@/features/auth/server/session";
 import { deleteImage } from "@/features/media/server/actions";
 import { ADMIN_PRODUCTS_PATH, PRODUCTS_CACHE_TAG } from "../constants";
-import { productIdSchema, productSchema, productUpdateSchema } from "../schemas";
+import { productIdSchema, productOrderSchema, productSchema, productUpdateSchema } from "../schemas";
 import type { ProductActionResult, ProductInput } from "../types";
 
 const UNAUTHORIZED: ProductActionResult = { success: false, error: "Non autorisé" };
@@ -151,6 +151,32 @@ export async function updateProduct(id: string, input: Partial<ProductInput>): P
       success: false,
       error: isUniqueViolation(error) ? "Ce slug existe déjà" : "Erreur lors de la mise à jour",
     };
+  }
+}
+
+export async function reorderProducts(orderedIds: string[]): Promise<ProductActionResult> {
+  if (!(await requireAdmin())) return UNAUTHORIZED;
+
+  const parsed = productOrderSchema.safeParse(orderedIds);
+  if (!parsed.success) return { success: false, error: "Ordre invalide" };
+
+  try {
+    const rows = sql.join(
+      parsed.data.map((id, index) => sql`(${id}::uuid, ${index + 1}::int)`),
+      sql`, `
+    );
+    await db.execute(sql`
+      update products as p
+      set sort_order = v.position, updated_at = now()
+      from (values ${rows}) as v(id, position)
+      where p.id = v.id
+    `);
+
+    revalidateProducts();
+    return { success: true };
+  } catch (error) {
+    console.error("reorderProducts failed:", error);
+    return { success: false, error: "Erreur lors du réordonnancement" };
   }
 }
 

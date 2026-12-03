@@ -83,6 +83,7 @@ export function toLotCardProduct(flat: FlatLotItem): ProductSummary {
     isBestseller: false,
     isFeatured: false,
     stock: item.stock,
+    sortOrder: 0,
     category: lot.category,
     lots: [],
   };
