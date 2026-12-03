@@ -40,15 +40,6 @@ export async function getStoreContact(): Promise<StoreContact> {
   }
 }
 
-export const getDeliveryFee = unstable_cache(
-  async () => {
-    const settings = await db.query.storeSettings.findFirst({ columns: { deliveryFee: true } });
-    return Number(settings?.deliveryFee ?? 0);
-  },
-  ["delivery-fee"],
-  { revalidate: 300, tags: [SETTINGS_CACHE_TAG] }
-);
-
 const loadFooterCategories = unstable_cache(
   async () => {
     const rows = await db

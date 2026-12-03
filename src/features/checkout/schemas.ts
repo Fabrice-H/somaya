@@ -1,13 +1,7 @@
 import { z } from "zod";
 import { normalizePhone } from "@/shared/lib/phone";
 import { ONLINE_OPERATOR_IDS } from "@/features/payments/constants";
-import {
-  ABIDJAN_COMMUNES,
-  CHECKOUT_PAYMENT_METHODS,
-  DELIVERY_METHODS,
-  MAX_CART_LINES,
-  MAX_LINE_QUANTITY,
-} from "./constants";
+import { CHECKOUT_PAYMENT_METHODS, DELIVERY_METHODS, MAX_CART_LINES, MAX_LINE_QUANTITY } from "./constants";
 
 const requiredText = (label: string, max: number) =>
   z.string().trim().min(1, `${label} est requis`).max(max, `${label} est trop long`);
@@ -52,7 +46,7 @@ export const checkoutSchema = z
     if (paymentMethod === "online" && !operator) {
       ctx.addIssue({ code: "custom", path: ["operator"], message: "Choisissez votre opérateur mobile money" });
     }
-    if (deliveryMethod === "delivery" && !(ABIDJAN_COMMUNES as readonly string[]).includes(customer.commune)) {
+    if (deliveryMethod === "delivery" && !customer.commune) {
       ctx.addIssue({ code: "custom", path: ["customer", "commune"], message: "Choisissez votre commune" });
     }
   });

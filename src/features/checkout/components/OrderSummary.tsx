@@ -5,7 +5,7 @@ import { formatPrice } from "@/shared/lib/format";
 
 type OrderSummaryProps = {
   items: CartItem[];
-  deliveryFee: number;
+  deliveryFee: number | null;
 };
 
 export function OrderSummary({ items, deliveryFee }: OrderSummaryProps) {
@@ -47,13 +47,13 @@ export function OrderSummary({ items, deliveryFee }: OrderSummaryProps) {
         <div className="flex justify-between">
           <dt className="font-light text-[#4a4a4a]">Livraison</dt>
           <dd className="m-0 tabular-nums text-[var(--som-ink)]">
-            {deliveryFee > 0 ? formatPrice(deliveryFee) : "Gratuit"}
+            {deliveryFee === null ? "Selon la commune" : deliveryFee > 0 ? formatPrice(deliveryFee) : "Gratuit"}
           </dd>
         </div>
         <div className="mt-2 flex items-baseline justify-between border-t border-[var(--som-border)] pt-5">
           <dt className="text-[15px] font-medium text-[var(--som-ink)]">Total</dt>
           <dd className="m-0 text-[24px] font-light tabular-nums text-[var(--som-ink)]">
-            {formatPrice(subtotal + deliveryFee)}
+            {formatPrice(subtotal + (deliveryFee ?? 0))}
           </dd>
         </div>
       </dl>

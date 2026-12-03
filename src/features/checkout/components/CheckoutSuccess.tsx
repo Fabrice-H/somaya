@@ -52,10 +52,10 @@ export function CheckoutSuccess({ order, whatsapp, hasAccount }: CheckoutSuccess
         </p>
       )}
       <p className="m-0 mt-4 text-[15px] font-light leading-relaxed text-[#4a4a4a]">
-        Votre commande <span className="font-normal text-[var(--som-ink)]">{order.orderNumber}</span> d&apos;un montant
-        de <span className="font-normal text-[var(--som-ink)] tabular-nums">{formatPrice(order.total)}</span> est bien
-        enregistrée. Vous n&apos;avez rien d&apos;autre à faire : une assistante SO&apos;MAYA vous appelle très vite
-        pour la confirmer.
+        Votre commande <span className="font-normal text-[var(--som-ink)]"> {order.orderNumber} </span> d&apos;un
+        montant de <span className="font-normal text-[var(--som-ink)] tabular-nums"> {formatPrice(order.total)} </span>{" "}
+        est bien enregistrée. Vous n&apos;avez rien d&apos;autre à faire : une assistante SO&apos;MAYA vous appelle très
+        vite pour la confirmer.
       </p>
 
       <ol className="m-0 mt-10 w-full list-none p-0 text-left">

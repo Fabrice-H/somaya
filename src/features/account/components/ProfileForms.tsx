@@ -3,7 +3,6 @@
 import { useActionState, useEffect } from "react";
 import { useSession } from "next-auth/react";
 import { CheckoutField } from "@/features/checkout/components/CheckoutField";
-import { ABIDJAN_COMMUNES } from "@/features/checkout/constants";
 import { formatPhone } from "@/shared/lib/phone";
 import { PASSWORD_MIN_LENGTH } from "../constants";
 import { changePasswordAction, setPasswordAction, updateProfileAction } from "../server/actions";
@@ -11,7 +10,7 @@ import type { AccountCustomer, AccountFormState } from "../types";
 import { FormMessage } from "./AuthCard";
 import { PasswordInput } from "./PasswordInput";
 
-export function ProfileForm({ customer }: { customer: AccountCustomer }) {
+export function ProfileForm({ customer, communes }: { customer: AccountCustomer; communes: string[] }) {
   const { update } = useSession();
   const [state, formAction, isPending] = useActionState<AccountFormState, FormData>(updateProfileAction, {});
   const errors = state.fieldErrors ?? {};
@@ -78,7 +77,7 @@ export function ProfileForm({ customer }: { customer: AccountCustomer }) {
               className="input-som"
             >
               <option value="">Choisir…</option>
-              {ABIDJAN_COMMUNES.map((commune) => (
+              {communes.map((commune) => (
                 <option key={commune} value={commune}>
                   {commune}
                 </option>

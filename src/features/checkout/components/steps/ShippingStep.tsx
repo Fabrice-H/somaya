@@ -1,6 +1,6 @@
 import { MapPin, Store, Truck } from "lucide-react";
 import { formatPrice } from "@/shared/lib/format";
-import { ABIDJAN_COMMUNES } from "../../constants";
+import type { DeliveryZoneOption } from "@/features/delivery/types";
 import type { CheckoutFormValues, DeliveryMethod } from "../../schemas";
 import { CheckoutField } from "../CheckoutField";
 import { ChoiceCard } from "../ChoiceCard";
@@ -12,7 +12,8 @@ type ShippingStepProps = {
   onChange: (field: keyof CheckoutFormValues, value: string) => void;
   deliveryMethod: DeliveryMethod;
   onDeliveryMethodChange: (method: DeliveryMethod) => void;
-  deliveryFee: number;
+  deliveryZones: DeliveryZoneOption[];
+  selectedFee: number | null;
   storeAddress: string;
   storeHours: string;
   onBack: () => void;
@@ -25,7 +26,8 @@ export function ShippingStep({
   onChange,
   deliveryMethod,
   onDeliveryMethodChange,
-  deliveryFee,
+  deliveryZones,
+  selectedFee,
   storeAddress,
   storeHours,
   onBack,
@@ -47,7 +49,11 @@ export function ShippingStep({
           icon={<Truck size={17} strokeWidth={1.4} />}
           title="Livraison à domicile"
           description="Abidjan en 24h, environs en 48 à 72h."
-          aside={<span className="text-[var(--som-ink)]">{formatPrice(deliveryFee)}</span>}
+          aside={
+            <span className={selectedFee === null ? "text-[var(--som-gray)]" : "text-[var(--som-ink)]"}>
+              {selectedFee === null ? "Selon la commune" : selectedFee > 0 ? formatPrice(selectedFee) : "Offerte"}
+            </span>
+          }
         />
         <ChoiceCard
           name="delivery"
@@ -87,9 +93,10 @@ export function ShippingStep({
                 <option value="" disabled>
                   Sélectionnez votre commune
                 </option>
-                {ABIDJAN_COMMUNES.map((commune) => (
-                  <option key={commune} value={commune}>
-                    {commune}
+                {deliveryZones.map((zone) => (
+                  <option key={zone.name} value={zone.name}>
+                    {zone.name} · {zone.fee > 0 ? formatPrice(zone.fee) : "Livraison offerte"}
+                    {zone.estimated_days ? ` · ${zone.estimated_days}` : ""}
                   </option>
                 ))}
               </select>

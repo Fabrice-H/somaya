@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import { getCustomerSession } from "@/features/account/server/session";
 import { CheckoutContent } from "@/features/checkout/components/CheckoutContent";
 import { isOnlinePaymentEnabled } from "@/features/payments/server/registry";
-import { getDeliveryFee, getStoreContact } from "@/features/settings/server/queries";
+import { getDeliveryZones } from "@/features/delivery/server/queries";
+import { getStoreContact } from "@/features/settings/server/queries";
 import { localPhone } from "@/shared/lib/phone";
 
 export const dynamic = "force-dynamic";
@@ -14,8 +15,8 @@ export const metadata: Metadata = {
 };
 
 export default async function CheckoutPage() {
-  const [deliveryFee, contact, customer] = await Promise.all([
-    getDeliveryFee(),
+  const [deliveryZones, contact, customer] = await Promise.all([
+    getDeliveryZones(),
     getStoreContact(),
     getCustomerSession(),
   ]);
@@ -32,7 +33,7 @@ export default async function CheckoutPage() {
     : null;
   return (
     <CheckoutContent
-      deliveryFee={deliveryFee}
+      deliveryZones={deliveryZones}
       whatsapp={contact.whatsapp}
       storeAddress={contact.address}
       storeHours={contact.hours}
