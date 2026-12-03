@@ -8,6 +8,7 @@ import type { CustomerDetail } from "../../../types";
 import { CustomerLoyaltyCard } from "./CustomerLoyaltyCard";
 import { CustomerNotesCard } from "./CustomerNotesCard";
 import { CustomerOrdersCard } from "./CustomerOrdersCard";
+import { CustomerPasswordCard } from "./CustomerPasswordCard";
 import { CustomerProfileCard } from "./CustomerProfileCard";
 import { CustomerTopProductsCard } from "./CustomerTopProductsCard";
 
@@ -58,6 +59,7 @@ export function CustomerDetailView({ customer }: { customer: CustomerDetail }) {
         <div className="space-y-6">
           <CustomerProfileCard customer={customer} />
           <CustomerLoyaltyCard customer={customer} />
+          <CustomerPasswordCard customer={customer} />
           <CustomerNotesCard customerId={customer.id} notes={customer.notes} />
         </div>
       </div>

@@ -1,4 +1,6 @@
 import "server-only";
+import { RESET_REQUEST_PENDING_MS } from "@/features/account/constants";
+import { canDeliverResetCode } from "@/features/account/server/password-reset";
 import { and, asc, count, desc, eq, gte, ilike, isNull, lt, ne, or, sql, type SQL } from "drizzle-orm";
 import { customers, db, orderItems, orders } from "@/shared/lib/db";
 import { escapeLikePattern } from "@/shared/lib/utils";
@@ -176,6 +178,14 @@ export async function getCustomer(id: string): Promise<CustomerDetail | null> {
   return {
     ...summary,
     notes: row.notes,
+    password: {
+      has_account: Boolean(row.passwordHash),
+      reset_requested_at:
+        row.passwordResetRequestedAt && Date.now() - row.passwordResetRequestedAt.getTime() < RESET_REQUEST_PENDING_MS
+          ? row.passwordResetRequestedAt.toISOString()
+          : null,
+      auto_delivery: canDeliverResetCode(),
+    },
     average_order: delivered.length > 0 ? summary.total_spent / delivered.length : 0,
     orders: customerOrders.map((order) => ({
       id: order.id,

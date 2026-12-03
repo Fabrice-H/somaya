@@ -54,8 +54,15 @@ export interface CustomerTopProduct {
   orders_count: number;
 }
 
+export type CustomerPasswordState = {
+  has_account: boolean;
+  reset_requested_at: string | null;
+  auto_delivery: boolean;
+};
+
 export interface CustomerDetail extends CustomerSummary {
   notes: string | null;
+  password: CustomerPasswordState;
   average_order: number;
   orders: CustomerOrder[];
   top_products: CustomerTopProduct[];
@@ -79,6 +86,9 @@ export interface PaginatedCustomers {
 export type CustomersStats = Record<CustomerSegment | "total", number>;
 
 export type CustomerActionResult = { ok: true } | { ok: false; error: string };
+
+export type ResetCodeResult =
+  { ok: true; code: string; expiresAt: string; message: string } | { ok: false; error: string };
 
 export type CustomerIdentity = {
   firstName: string;
