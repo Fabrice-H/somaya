@@ -18,6 +18,8 @@ import {
   CLAIM_MAX_AGE_MS,
   CLAIM_RATE_LIMIT,
   REGISTER_RATE_LIMIT,
+  RESET_REQUEST_RATE_LIMIT,
+  RESET_VERIFY_RATE_LIMIT,
 } from "../constants";
 import {
   changePasswordSchema,
@@ -26,10 +28,20 @@ import {
   loginFormSchema,
   profileSchema,
   registerSchema,
+  resetPasswordSchema,
+  resetRequestSchema,
   setPasswordSchema,
 } from "../schemas";
 import type { AccountActionResult, AccountFormState, GuestActionResult } from "../types";
+import { maskPhone } from "../utils";
 import { createGuestToken } from "./guest-token";
+import {
+  canDeliverResetCode,
+  completePasswordReset,
+  deliverResetCode,
+  issueResetCode,
+  verifyResetCode,
+} from "./password-reset";
 import { getCustomerSession } from "./session";
 
 const TOO_MANY_ATTEMPTS = "Trop de tentatives. Réessayez dans quelques minutes.";
@@ -178,6 +190,72 @@ export async function customerLoginAction(_previous: AccountFormState, formData:
 
   keys.forEach(resetRateLimit);
   redirect(safeNext(parsed.data.next));
+}
+
+export async function requestPasswordResetAction(
+  _previous: AccountFormState,
+  formData: FormData
+): Promise<AccountFormState> {
+  const values = formValues(formData, ["identifier"]);
+  const parsed = resetRequestSchema.safeParse(values);
+  if (!parsed.success) return { fieldErrors: fieldErrorsOf(parsed.error.issues), values };
+
+  const identifier = parsed.data.identifier;
+  const ip = await getClientIp();
+  const keys = [`reset-request:ip:${ip}`, `reset-request:id:${identifier.toLowerCase()}`];
+  if (!keys.every((key) => consumeRateLimit(key, RESET_REQUEST_RATE_LIMIT))) {
+    return { error: TOO_MANY_ATTEMPTS, values };
+  }
+
+  const auto = canDeliverResetCode();
+  const lookup = await findCustomerByIdentifier(identifier);
+  let phone = "";
+  if (lookup.kind === "found" && lookup.customer.passwordHash) {
+    const { code } = await issueResetCode(lookup.customer.id);
+    if (auto) await deliverResetCode(lookup.customer.phone, code);
+    phone = maskPhone(lookup.customer.phone);
+  }
+
+  return {
+    success: auto
+      ? `Si un compte correspond à cet identifiant, un code à 6 chiffres vient d'être envoyé sur WhatsApp${phone ? ` au ${phone}` : ""}.`
+      : `Demande enregistrée. Notre équipe vous envoie votre code à 6 chiffres sur WhatsApp${phone ? ` au ${phone}` : ""} dès que possible.`,
+    values: { identifier, step: "code", delivered: auto ? "1" : "0" },
+  };
+}
+
+export async function resetPasswordAction(_previous: AccountFormState, formData: FormData): Promise<AccountFormState> {
+  const values = formValues(formData, ["identifier", "code", "newPassword", "confirmPassword"]);
+  const parsed = resetPasswordSchema.safeParse(values);
+  const kept = { ...keep(values), step: "code" };
+  if (!parsed.success) return { fieldErrors: fieldErrorsOf(parsed.error.issues), values: kept };
+
+  const identifier = parsed.data.identifier;
+  const ip = await getClientIp();
+  const keys = [`reset-verify:ip:${ip}`, `reset-verify:id:${identifier.toLowerCase()}`];
+  if (!keys.every((key) => consumeRateLimit(key, RESET_VERIFY_RATE_LIMIT))) {
+    return { error: TOO_MANY_ATTEMPTS, values: kept };
+  }
+
+  const lookup = await findCustomerByIdentifier(identifier);
+  const customer = lookup.kind === "found" && lookup.customer.passwordHash ? lookup.customer : null;
+  if (!customer || !(await verifyResetCode(customer, parsed.data.code))) {
+    return { fieldErrors: { code: ["Code incorrect ou expiré. Demandez un nouveau code."] }, values: kept };
+  }
+
+  await completePasswordReset(customer.id, parsed.data.newPassword);
+  keys.forEach(resetRateLimit);
+
+  try {
+    await signIn("customer", { identifier: customer.phone, password: parsed.data.newPassword, redirect: false });
+  } catch (error) {
+    if (error instanceof AuthError) {
+      return { success: "Mot de passe modifié. Connectez-vous avec votre nouveau mot de passe." };
+    }
+    throw error;
+  }
+
+  redirect(ACCOUNT_PATH);
 }
 
 export async function customerLogoutAction(): Promise<void> {

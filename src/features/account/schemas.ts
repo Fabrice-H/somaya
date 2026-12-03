@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { emailSchema, identifierSchema, phoneSchema } from "@/features/auth/schemas";
-import { PASSWORD_MIN_LENGTH } from "./constants";
+import { PASSWORD_MIN_LENGTH, RESET_CODE_LENGTH } from "./constants";
 
 const name = (label: string) => z.string().trim().min(1, `${label} est requis`).max(100, `${label} est trop long`);
 
@@ -47,6 +47,26 @@ export const loginFormSchema = z.object({
   password: z.string().min(1, "Mot de passe requis").max(200),
   next: z.string().trim().max(200).optional().default(""),
 });
+
+export const resetRequestSchema = z.object({ identifier: identifierSchema });
+
+export const resetPasswordSchema = z
+  .object({
+    identifier: identifierSchema,
+    code: z
+      .string()
+      .trim()
+      .transform((value) => value.replace(/\s+/g, ""))
+      .pipe(
+        z.string().regex(new RegExp(`^\\d{${RESET_CODE_LENGTH}}$`), `Le code comporte ${RESET_CODE_LENGTH} chiffres`)
+      ),
+    newPassword: passwordSchema,
+    confirmPassword: z.string().max(200),
+  })
+  .refine((data) => data.newPassword === data.confirmPassword, {
+    path: ["confirmPassword"],
+    message: "Les deux mots de passe ne correspondent pas",
+  });
 
 export const profileSchema = z.object({
   firstName: name("Le prénom"),

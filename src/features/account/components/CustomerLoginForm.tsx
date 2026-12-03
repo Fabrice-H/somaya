@@ -3,7 +3,7 @@
 import { useActionState } from "react";
 import Link from "next/link";
 import { CheckoutField } from "@/features/checkout/components/CheckoutField";
-import { ACCOUNT_REGISTER_PATH } from "../constants";
+import { ACCOUNT_REGISTER_PATH, ACCOUNT_RESET_PATH } from "../constants";
 import { customerLoginAction } from "../server/actions";
 import type { AccountFormState } from "../types";
 import { AuthCard, FormMessage } from "./AuthCard";
@@ -60,8 +60,10 @@ export function CustomerLoginForm({ next = "" }: { next?: string }) {
         <button type="submit" disabled={isPending} className="btn-primary w-full disabled:opacity-60">
           {isPending ? "Connexion…" : "Me connecter"}
         </button>
-        <p className="m-0 text-center text-[12px] font-light text-[var(--som-gray)]">
-          Mot de passe oublié ? Écrivez-nous sur WhatsApp, nous le réinitialisons avec vous.
+        <p className="m-0 text-center text-[13px] font-light text-[var(--som-gray)]">
+          <Link href={ACCOUNT_RESET_PATH} className="underline underline-offset-4 hover:text-[var(--som-primary)]">
+            Mot de passe oublié ?
+          </Link>
         </p>
       </form>
     </AuthCard>
