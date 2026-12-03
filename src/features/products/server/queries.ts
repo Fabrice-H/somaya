@@ -1,7 +1,7 @@
 import "server-only";
 import { cache } from "react";
 import { unstable_cache } from "next/cache";
-import { and, asc, desc, eq, inArray, ne } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, ne, sql } from "drizzle-orm";
 import { categories, db, productLots, products } from "@/shared/lib/db";
 import { byPosition } from "@/features/colors/utils";
 import { sanitizeRichText } from "@/shared/lib/rich-text";
@@ -12,6 +12,8 @@ import type { ProductLinkOption, ProductVariantSummary } from "../types";
 
 const CACHE_OPTIONS = { revalidate: 120, tags: [PRODUCTS_CACHE_TAG] };
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+const siteOrder = () => [asc(sql`nullif(${products.sortOrder}, 0)`), desc(products.createdAt)];
 
 const summaryRelations = () => ({
   category: true as const,
@@ -27,7 +29,7 @@ export const getShopProducts = unstable_cache(
     const rows = await db.query.products.findMany({
       where: eq(products.isActive, true),
       with: summaryRelations(),
-      orderBy: [desc(products.createdAt)],
+      orderBy: siteOrder(),
     });
     return rows.map(toShopProduct);
   },
@@ -54,7 +56,7 @@ export const getFeaturedProducts = unstable_cache(
     const rows = await db.query.products.findMany({
       where: and(eq(products.isActive, true), eq(products.isFeatured, true)),
       with: summaryRelations(),
-      orderBy: [asc(products.sortOrder), desc(products.createdAt)],
+      orderBy: siteOrder(),
       limit,
     });
     return rows.map(toProductSummary);
@@ -75,7 +77,7 @@ export const getProductsByCategorySlugs = unstable_cache(
         )
       ),
       with: summaryRelations(),
-      orderBy: [asc(products.sortOrder), desc(products.createdAt)],
+      orderBy: siteOrder(),
       limit,
     });
     return rows.map(toProductSummary);
@@ -159,7 +161,7 @@ export async function getAdminProducts() {
   await assertAdmin();
   const rows = await db.query.products.findMany({
     with: { category: true, color: true },
-    orderBy: [desc(products.createdAt)],
+    orderBy: siteOrder(),
   });
   return rows.map(toAdminProduct);
 }

@@ -33,6 +33,7 @@ export function toProductSummary(product: ProductWithCategoryAndLots): ProductSu
     isBestseller: product.isBestseller,
     isFeatured: product.isFeatured,
     stock: product.stock,
+    sortOrder: product.sortOrder,
     createdAt: new Date(product.createdAt).toISOString(),
     category: product.category
       ? { id: product.category.id, name: product.category.name, slug: product.category.slug }

@@ -16,6 +16,7 @@ import { ProductsPagination } from "./list/ProductsPagination";
 import { ProductStatsGrid } from "./list/ProductStatsGrid";
 import { ProductsTable } from "./list/ProductsTable";
 import { SavedNotice } from "./list/SavedNotice";
+import { useReorderProducts } from "./list/useReorderProducts";
 import { useToggleVisibility } from "./list/useToggleVisibility";
 
 interface ProductsClientProps {
@@ -31,10 +32,15 @@ export function ProductsClient({ products, categories }: ProductsClientProps) {
   const { page, query, categoryId, stock, saved, isPending, update } = useProductListParams();
   const deletion = useDeleteProduct();
   const visibility = useToggleVisibility();
+  const reorder = useReorderProducts(products);
 
   const filtered = useMemo(
-    () => filterAdminProducts(products, { query, categoryId, stock }),
-    [products, query, categoryId, stock]
+    () => filterAdminProducts(reorder.ordered, { query, categoryId, stock }),
+    [reorder.ordered, query, categoryId, stock]
+  );
+  const positions = useMemo(
+    () => new Map(reorder.ordered.map((product, index) => [product.id, index + 1])),
+    [reorder.ordered]
   );
   const stats = useMemo(() => computeProductStats(products), [products]);
 
@@ -46,7 +52,7 @@ export function ProductsClient({ products, categories }: ProductsClientProps) {
     <AdminPage
       eyebrow="Catalogue"
       title="Produits"
-      description="Ajoutez, modifiez ou masquez les pièces de votre boutique."
+      description="Ajoutez, modifiez ou masquez les pièces de votre boutique. Glissez une ligne par sa poignée pour changer sa position sur le site."
       actions={
         <Link href={`${ADMIN_PRODUCTS_PATH}/nouveau`} className="btn-primary btn-sm">
           <Plus size={16} strokeWidth={1.5} aria-hidden />
@@ -72,7 +78,12 @@ export function ProductsClient({ products, categories }: ProductsClientProps) {
       ) : (
         <ProductsTable
           products={visible}
+          positions={positions}
           pendingId={visibility.pendingId}
+          isReordering={reorder.isSaving}
+          onMove={(from, to) => reorder.move(visible, from, to)}
+          onMoveCommit={(from, to) => reorder.moveAndCommit(visible, from, to)}
+          onReorderEnd={reorder.commit}
           onToggleVisibility={visibility.toggle}
           onDelete={deletion.request}
         />

@@ -17,13 +17,19 @@ export function Th({ children, align = "left" }: { children?: React.ReactNode; a
   );
 }
 
-export function Tr({ children, onClick }: { children: React.ReactNode; onClick?: () => void }) {
+export function Tr({
+  children,
+  onClick,
+  className = "",
+  ...rest
+}: React.ComponentPropsWithoutRef<"tr"> & { children: React.ReactNode; onClick?: () => void }) {
   return (
     <tr
       onClick={onClick}
       className={`border-b border-[var(--som-border)] last:border-b-0 transition-colors hover:bg-[var(--som-surface-alt)] ${
         onClick ? "cursor-pointer" : ""
-      }`}
+      } ${className}`}
+      {...rest}
     >
       {children}
     </tr>

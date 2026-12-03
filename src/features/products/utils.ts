@@ -142,6 +142,13 @@ export function moveItem<T>(items: T[], from: number, to: number): T[] {
   return next;
 }
 
+export function reorderVisible<T extends { id: string }>(all: T[], visible: T[], from: number, to: number): T[] {
+  const moved = moveItem(visible, from, to);
+  const slots = new Set(visible.map((item) => item.id));
+  let cursor = 0;
+  return all.map((item) => (slots.has(item.id) ? moved[cursor++] : item));
+}
+
 export function toProductInput(product: Product): ProductInput {
   return {
     name: product.name,
