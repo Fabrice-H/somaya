@@ -108,61 +108,56 @@ export function PaymentStep({
           title={isPickup ? "Paiement au retrait" : "Paiement à la livraison"}
           description="En espèces ou par mobile money à la réception de votre commande."
         />
-        <ChoiceCard
-          name="payment"
-          value="online"
-          checked={isOnline}
-          disabled={!onlinePaymentEnabled}
-          onChange={() => onPaymentMethodChange("online")}
-          icon={<ShieldCheck size={17} strokeWidth={1.4} />}
-          title="Payer maintenant"
-          aside={
-            onlinePaymentEnabled ? undefined : (
-              <span className="text-[11px] uppercase tracking-[0.16em] text-[var(--som-gray)]">Bientôt</span>
-            )
-          }
-          description="Paiement mobile money sécurisé, confirmation immédiate."
-        >
-          <span
-            role="radiogroup"
-            aria-label="Opérateur mobile money"
-            className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4"
+        {onlinePaymentEnabled && (
+          <ChoiceCard
+            name="payment"
+            value="online"
+            checked={isOnline}
+            onChange={() => onPaymentMethodChange("online")}
+            icon={<ShieldCheck size={17} strokeWidth={1.4} />}
+            title="Payer maintenant"
+            description="Paiement mobile money sécurisé, confirmation immédiate."
           >
-            {ONLINE_OPERATORS.map((item) => {
-              const selected = isOnline && operator === item.id;
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  role="radio"
-                  aria-checked={selected}
-                  disabled={!onlinePaymentEnabled}
-                  onClick={(event) => {
-                    event.preventDefault();
-                    onPaymentMethodChange("online");
-                    onOperatorChange(item.id);
-                  }}
-                  className={`flex cursor-pointer flex-col items-center gap-2 border p-3 text-[11px] uppercase tracking-[0.12em] transition-colors disabled:cursor-not-allowed ${
-                    selected
-                      ? "border-[var(--som-primary)] bg-[var(--som-primary-50)] text-[var(--som-ink)]"
-                      : "border-[var(--som-border)] text-[#4a4a4a] hover:border-[var(--som-border-strong)]"
-                  }`}
-                >
-                  <span className="relative h-8 w-14 overflow-hidden rounded-sm" style={{ backgroundColor: item.bg }}>
-                    <Image
-                      src={item.logo}
-                      alt=""
-                      fill
-                      sizes="56px"
-                      className={item.fit === "cover" ? "object-cover" : "object-contain p-1"}
-                    />
-                  </span>
-                  {item.label}
-                </button>
-              );
-            })}
-          </span>
-        </ChoiceCard>
+            <span
+              role="radiogroup"
+              aria-label="Opérateur mobile money"
+              className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4"
+            >
+              {ONLINE_OPERATORS.map((item) => {
+                const selected = isOnline && operator === item.id;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    role="radio"
+                    aria-checked={selected}
+                    onClick={(event) => {
+                      event.preventDefault();
+                      onPaymentMethodChange("online");
+                      onOperatorChange(item.id);
+                    }}
+                    className={`flex cursor-pointer flex-col items-center gap-2 border p-3 text-[11px] uppercase tracking-[0.12em] transition-colors disabled:cursor-not-allowed ${
+                      selected
+                        ? "border-[var(--som-primary)] bg-[var(--som-primary-50)] text-[var(--som-ink)]"
+                        : "border-[var(--som-border)] text-[#4a4a4a] hover:border-[var(--som-border-strong)]"
+                    }`}
+                  >
+                    <span className="relative h-8 w-14 overflow-hidden rounded-sm" style={{ backgroundColor: item.bg }}>
+                      <Image
+                        src={item.logo}
+                        alt=""
+                        fill
+                        sizes="56px"
+                        className={item.fit === "cover" ? "object-cover" : "object-contain p-1"}
+                      />
+                    </span>
+                    {item.label}
+                  </button>
+                );
+              })}
+            </span>
+          </ChoiceCard>
+        )}
       </div>
 
       <p className="m-0 mt-6 flex gap-3 border border-[var(--som-border)] p-5 text-[13px] font-light leading-relaxed text-[#4a4a4a]">

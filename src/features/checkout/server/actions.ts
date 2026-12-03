@@ -10,6 +10,7 @@ import { ORDERS_CACHE_TAG } from "@/features/orders/constants";
 import { getCustomerSession } from "@/features/account/server/session";
 import { refreshCustomerStats, upsertCustomerFromOrder } from "@/features/customers/server/service";
 import { emitEvent } from "@/features/events/server/events";
+import { isOnlinePaymentEnabled } from "@/features/payments/server/registry";
 import { startPayment } from "@/features/payments/server/service";
 import { consumeRateLimit, getClientIp } from "@/shared/lib/rate-limit";
 import { ORDER_RATE_LIMIT, PICKUP_LABEL } from "../constants";
@@ -40,7 +41,10 @@ export async function placeOrder(input: unknown): Promise<PlaceOrderResult> {
     return { ok: false, error: "Connectez-vous ou continuez sans compte pour valider votre commande." };
   }
 
-  const { customer, deliveryMethod, paymentMethod, operator, checkoutKey, lines } = parsed.data;
+  const { customer, deliveryMethod, checkoutKey, lines } = parsed.data;
+  const onlineAllowed = isOnlinePaymentEnabled();
+  const paymentMethod = onlineAllowed ? parsed.data.paymentMethod : "cash";
+  const operator = onlineAllowed ? parsed.data.operator : null;
 
   const existing = await findPlacedOrder(checkoutKey);
   if (existing) return { ok: true, order: await withPayment(existing, paymentMethod, operator) };
