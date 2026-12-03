@@ -3,6 +3,8 @@ import type { PaymentProviderId, PaymentStatus } from "./types";
 
 export const PAYMENT_PROVIDERS = ["jeko", "fake"] as const satisfies readonly PaymentProviderId[];
 
+export const ONLINE_PAYMENT_ENABLED = false;
+
 export const PAYMENT_RETURN_PATH = "/commande/retour";
 export const FAKE_CHECKOUT_PATH = "/commande/paiement-test";
 export const JEKO_WEBHOOK_PATH = "/api/payments/jeko/webhook";
