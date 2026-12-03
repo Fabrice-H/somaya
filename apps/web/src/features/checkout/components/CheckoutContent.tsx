@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useHasMounted } from "@/shared/hooks/useHasMounted";
 import { CheckoutGate } from "@/features/account/components/CheckoutGate";
 import { lineTotal } from "@/features/cart/utils";
+import type { DeliveryZoneOption } from "@/features/delivery/types";
 import { useCheckout } from "../hooks/useCheckout";
 import type { CheckoutFormValues } from "../schemas";
 import { CheckoutStepper } from "./CheckoutStepper";
@@ -15,7 +16,7 @@ import { PaymentStep } from "./steps/PaymentStep";
 import { ShippingStep } from "./steps/ShippingStep";
 
 type CheckoutContentProps = {
-  deliveryFee: number;
+  deliveryZones: DeliveryZoneOption[];
   whatsapp: string;
   storeAddress: string;
   storeHours: string;
@@ -41,7 +42,7 @@ function EmptyCheckout() {
 }
 
 export function CheckoutContent({
-  deliveryFee,
+  deliveryZones,
   whatsapp,
   storeAddress,
   storeHours,
@@ -49,7 +50,10 @@ export function CheckoutContent({
   onlinePaymentEnabled,
 }: CheckoutContentProps) {
   const hasMounted = useHasMounted();
-  const checkout = useCheckout(account);
+  const checkout = useCheckout(
+    account,
+    deliveryZones.map((zone) => zone.name)
+  );
 
   if (!hasMounted) return <div className="min-h-[60vh]" />;
   if (checkout.placed)
@@ -68,8 +72,9 @@ export function CheckoutContent({
     );
   }
 
-  const appliedFee = checkout.deliveryMethod === "pickup" ? 0 : deliveryFee;
-  const total = checkout.items.reduce((sum, item) => sum + lineTotal(item), 0) + appliedFee;
+  const selectedZone = deliveryZones.find((zone) => zone.name === checkout.customer.commune) ?? null;
+  const appliedFee = checkout.deliveryMethod === "pickup" ? 0 : (selectedZone?.fee ?? null);
+  const total = checkout.items.reduce((sum, item) => sum + lineTotal(item), 0) + (appliedFee ?? 0);
 
   return (
     <div className="mx-auto max-w-[1180px] px-4 pb-20 pt-10 md:px-8 md:pb-28 md:pt-14">
@@ -93,7 +98,8 @@ export function CheckoutContent({
               onChange={checkout.updateField}
               deliveryMethod={checkout.deliveryMethod}
               onDeliveryMethodChange={checkout.setDeliveryMethod}
-              deliveryFee={deliveryFee}
+              deliveryZones={deliveryZones}
+              selectedFee={appliedFee}
               storeAddress={storeAddress}
               storeHours={storeHours}
               onBack={() => checkout.goTo(0)}
@@ -109,7 +115,7 @@ export function CheckoutContent({
               onOperatorChange={checkout.setOperator}
               onlinePaymentEnabled={onlinePaymentEnabled}
               deliveryMethod={checkout.deliveryMethod}
-              deliveryFee={appliedFee}
+              deliveryFee={appliedFee ?? 0}
               total={total}
               error={checkout.error}
               pending={checkout.isPending}

@@ -1,6 +1,5 @@
 import { useState, useTransition } from "react";
 import { useCartStore } from "@/features/cart/store";
-import { ABIDJAN_COMMUNES } from "../constants";
 import {
   checkoutCustomerSchema,
   type CheckoutFormValues,
@@ -36,7 +35,7 @@ function detailErrors(values: CheckoutFormValues): FieldErrors {
   }, {});
 }
 
-export function useCheckout(initialCustomer: CheckoutFormValues | null = null) {
+export function useCheckout(initialCustomer: CheckoutFormValues | null, communes: readonly string[]) {
   const itemsByKey = useCartStore((state) => state.items);
   const clearCart = useCartStore((state) => state.clearCart);
   const items = Object.values(itemsByKey);
@@ -69,7 +68,7 @@ export function useCheckout(initialCustomer: CheckoutFormValues | null = null) {
   };
 
   const continueFromShipping = () => {
-    if (deliveryMethod === "delivery" && !(ABIDJAN_COMMUNES as readonly string[]).includes(customer.commune)) {
+    if (deliveryMethod === "delivery" && !communes.includes(customer.commune)) {
       setFieldErrors((current) => ({ ...current, commune: ["Choisissez votre commune"] }));
       return;
     }

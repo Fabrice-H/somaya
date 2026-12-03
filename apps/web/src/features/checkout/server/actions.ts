@@ -4,7 +4,7 @@ import { randomUUID } from "crypto";
 import { eq } from "drizzle-orm";
 import { updateTag } from "next/cache";
 import { db, orderItems, orders } from "@/shared/lib/db";
-import { getDeliveryFee } from "@/features/settings/server/queries";
+import { getDeliveryZoneByName } from "@/features/delivery/server/queries";
 import { generateOrderNumber } from "@/features/orders/utils";
 import { ORDERS_CACHE_TAG } from "@/features/orders/constants";
 import { getCustomerSession } from "@/features/account/server/session";
@@ -49,10 +49,18 @@ export async function placeOrder(input: unknown): Promise<PlaceOrderResult> {
   const existing = await findPlacedOrder(checkoutKey);
   if (existing) return { ok: true, order: await withPayment(existing, paymentMethod, operator) };
   const isPickup = deliveryMethod === "pickup";
+  const zone = isPickup ? null : await getDeliveryZoneByName(customer.commune);
+  if (!isPickup && !zone) {
+    return {
+      ok: false,
+      error: "Choisissez votre commune de livraison.",
+      fieldErrors: { commune: ["Cette commune n'est plus proposée, choisissez-en une autre"] },
+    };
+  }
 
   try {
-    const [pricedLines, configuredFee] = await Promise.all([priceCheckoutLines(lines), getDeliveryFee()]);
-    const deliveryFee = isPickup ? 0 : configuredFee;
+    const pricedLines = await priceCheckoutLines(lines);
+    const deliveryFee = zone ? zone.fee : 0;
     const subtotal = pricedLines.reduce((sum, line) => sum + line.lineTotal, 0);
     const total = subtotal + deliveryFee;
     const orderId = randomUUID();
@@ -80,6 +88,7 @@ export async function placeOrder(input: unknown): Promise<PlaceOrderResult> {
         paymentMethod: "cash",
         subtotal: String(subtotal),
         deliveryFee: String(deliveryFee),
+        deliveryZoneId: zone?.id ?? null,
         total: String(total),
         status: "pending",
         paymentStatus: "pending",

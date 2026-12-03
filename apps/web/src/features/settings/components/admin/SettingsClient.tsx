@@ -5,6 +5,7 @@ import { AutomationsTab } from "@/features/automations/components/admin/Automati
 import type { AutomationsOverview } from "@/features/automations/types";
 import { ColorsManager } from "@/features/colors/components/admin/ColorsManager";
 import type { ProductColor } from "@/features/colors/types";
+import type { DeliveryZone } from "@/features/delivery/types";
 import { HeroBannerForm } from "@/features/home/components/admin/HeroBannerForm";
 import type { HeroBannerData } from "@/features/home/types";
 import { TestimonialsManager } from "@/features/testimonials/components/admin/TestimonialsManager";
@@ -26,9 +27,17 @@ type SettingsClientProps = {
   heroBanner: HeroBannerData | null;
   automations: AutomationsOverview;
   colors: ProductColor[];
+  deliveryZones: DeliveryZone[];
 };
 
-export function SettingsClient({ settings, testimonials, heroBanner, automations, colors }: SettingsClientProps) {
+export function SettingsClient({
+  settings,
+  testimonials,
+  heroBanner,
+  automations,
+  colors,
+  deliveryZones,
+}: SettingsClientProps) {
   const { form, updateField, submit, isPending, message } = useSettingsForm(settings);
   const [activeTab, setActiveTab] = useState<SettingsTab>("boutique");
 
@@ -45,7 +54,9 @@ export function SettingsClient({ settings, testimonials, heroBanner, automations
           <div className="max-w-[960px]">
             {activeTab === "boutique" && <StoreTab form={form} onChange={updateField} />}
             {activeTab === "contact" && <ContactTab form={form} onChange={updateField} />}
-            {activeTab === "livraison" && <DeliveryTab form={form} onChange={updateField} />}
+            {activeTab === "livraison" && (
+              <DeliveryTab form={form} onChange={updateField} deliveryZones={deliveryZones} />
+            )}
             {activeTab === "apparence" && <AppearanceTab form={form} onChange={updateField} />}
             <SaveBar isPending={isPending} message={message} onSave={submit} />
           </div>

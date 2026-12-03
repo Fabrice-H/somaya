@@ -675,12 +675,10 @@ export type Product = typeof products.$inferSelect;
 export type NewProduct = typeof products.$inferInsert;
 
 export type ProductLot = typeof productLots.$inferSelect;
+export type DeliveryZone = typeof deliveryZones.$inferSelect;
 export type ProductColor = typeof productColors.$inferSelect;
 export type NewProductColor = typeof productColors.$inferInsert;
 export type NewProductLot = typeof productLots.$inferInsert;
-
-export type DeliveryZone = typeof deliveryZones.$inferSelect;
-export type NewDeliveryZone = typeof deliveryZones.$inferInsert;
 
 export type Customer = typeof customers.$inferSelect;
 export type NewCustomer = typeof customers.$inferInsert;
