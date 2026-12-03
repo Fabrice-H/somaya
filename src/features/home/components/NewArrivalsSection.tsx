@@ -38,7 +38,7 @@ export function NewArrivalsSection({ products }: NewArrivalsSectionProps) {
             Tout voir
           </Link>
         </div>
-        <ProductCarousel products={products} label="Nouveautés" rows={2} />
+        <ProductCarousel products={products} label="Nouveautés" rows={2} autoplay />
       </div>
     </section>
   );
