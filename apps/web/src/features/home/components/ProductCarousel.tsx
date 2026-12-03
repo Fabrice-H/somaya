@@ -10,12 +10,13 @@ type ProductCarouselProps = {
   products: ProductSummary[];
   label: string;
   rows?: 1 | 2;
+  autoplay?: boolean;
 };
 
 const ARROW =
   "absolute top-1/2 z-10 hidden h-11 w-11 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full bg-white text-[var(--som-ink)] shadow-[0_6px_18px_-8px_rgba(0,0,0,0.35)] transition-opacity hover:bg-[var(--som-primary)] hover:text-white disabled:cursor-default disabled:opacity-0 md:flex";
 
-export function ProductCarousel({ products, label, rows = 1 }: ProductCarouselProps) {
+export function ProductCarousel({ products, label, rows = 1, autoplay = false }: ProductCarouselProps) {
   const trackRef = useRef<HTMLUListElement>(null);
   const [atStart, setAtStart] = useState(true);
   const [atEnd, setAtEnd] = useState(false);
@@ -57,7 +58,7 @@ export function ProductCarousel({ products, label, rows = 1 }: ProductCarouselPr
   }, [updateEdges, products.length]);
 
   useEffect(() => {
-    if (products.length < 2) return;
+    if (!autoplay || products.length < 2) return;
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
     if (reduced.matches) return;
     const timer = setInterval(() => {
@@ -68,7 +69,7 @@ export function ProductCarousel({ products, label, rows = 1 }: ProductCarouselPr
       else track.scrollBy({ left: step(), behavior: "smooth" });
     }, NEW_ARRIVALS_AUTOPLAY_MS);
     return () => clearInterval(timer);
-  }, [products.length, step]);
+  }, [autoplay, products.length, step]);
 
   const pause = () => {
     pausedRef.current = true;
