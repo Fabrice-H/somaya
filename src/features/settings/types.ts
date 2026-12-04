@@ -25,6 +25,9 @@ export type StoreSettings = {
   delivery_hours: string | null;
   primary_color: string;
   secondary_color: string;
+  meta_pixel_id: string | null;
+  meta_tracking_enabled: boolean;
+  meta_test_event_code: string | null;
   created_at: string;
   updated_at: string;
 };
@@ -44,6 +47,9 @@ export type SettingsInput = {
   delivery_hours: string;
   primary_color: string;
   secondary_color: string;
+  meta_pixel_id: string;
+  meta_tracking_enabled: boolean;
+  meta_test_event_code: string;
 };
 
 export type SettingsFieldUpdater = <K extends keyof SettingsInput>(key: K, value: SettingsInput[K]) => void;

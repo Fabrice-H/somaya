@@ -22,6 +22,7 @@ export type PlacedOrder = {
   checkoutUrl: string | null;
   paymentError: string | null;
   orderNumber: string;
+  eventId: string;
   lines: PricedLine[];
   subtotal: number;
   deliveryFee: number;

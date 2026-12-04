@@ -3,6 +3,8 @@
 import { randomUUID } from "crypto";
 import { eq } from "drizzle-orm";
 import { updateTag } from "next/cache";
+import { cookies, headers } from "next/headers";
+import { after } from "next/server";
 import { db, orderItems, orders } from "@/shared/lib/db";
 import { getDeliveryZoneByName } from "@/features/delivery/server/queries";
 import { generateOrderNumber } from "@/features/orders/utils";
@@ -10,6 +12,7 @@ import { ORDERS_CACHE_TAG } from "@/features/orders/constants";
 import { getCustomerSession } from "@/features/account/server/session";
 import { refreshCustomerStats, upsertCustomerFromOrder } from "@/features/customers/server/service";
 import { emitEvent } from "@/features/events/server/events";
+import { sendMetaPurchase } from "@/features/meta/server/capi";
 import { isOnlinePaymentEnabled } from "@/features/payments/server/registry";
 import { startPayment } from "@/features/payments/server/service";
 import { consumeRateLimit, getClientIp } from "@/shared/lib/rate-limit";
@@ -122,6 +125,16 @@ export async function placeOrder(input: unknown): Promise<PlaceOrderResult> {
 
     updateTag(ORDERS_CACHE_TAG);
 
+    const [requestHeaders, requestCookies] = await Promise.all([headers(), cookies()]);
+    const client = {
+      ip: requestHeaders.get("x-real-ip") ?? requestHeaders.get("x-forwarded-for")?.split(",")[0]?.trim() ?? null,
+      userAgent: requestHeaders.get("user-agent"),
+      fbp: requestCookies.get("_fbp")?.value ?? null,
+      fbc: requestCookies.get("_fbc")?.value ?? null,
+      sourceUrl: requestHeaders.get("referer"),
+    };
+    after(() => sendMetaPurchase(orderId, client));
+
     const placed: PlacedOrder = {
       customer,
       deliveryMethod,
@@ -129,6 +142,7 @@ export async function placeOrder(input: unknown): Promise<PlaceOrderResult> {
       checkoutUrl: null,
       paymentError: null,
       orderNumber,
+      eventId: orderId,
       lines: pricedLines,
       subtotal,
       deliveryFee,
@@ -177,6 +191,7 @@ async function findPlacedOrder(checkoutKey: string): Promise<{ id: string; place
       checkoutUrl: null,
       paymentError: null,
       orderNumber: order.orderNumber,
+      eventId: order.id,
       lines: order.items.map((item) => ({
         productId: item.productId,
         lotId: item.lotId,

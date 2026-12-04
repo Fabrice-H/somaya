@@ -31,6 +31,9 @@ export async function updateSettings(input: SettingsInput): Promise<ActionResult
     deliveryHours: data.delivery_hours,
     primaryColor: data.primary_color,
     secondaryColor: data.secondary_color,
+    metaPixelId: data.meta_pixel_id,
+    metaTrackingEnabled: data.meta_tracking_enabled && Boolean(data.meta_pixel_id),
+    metaTestEventCode: data.meta_test_event_code,
     updatedAt: new Date(),
   };
 

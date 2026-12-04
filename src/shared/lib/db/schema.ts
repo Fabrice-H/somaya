@@ -441,6 +441,11 @@ export const storeSettings = pgTable("store_settings", {
   deliveryHours: varchar("delivery_hours", { length: 255 }),
   primaryColor: varchar("primary_color", { length: 50 }).default("#da5771"),
   secondaryColor: varchar("secondary_color", { length: 50 }).default("#f6d5dc"),
+  metaPixelId: varchar("meta_pixel_id", { length: 32 }),
+  metaTrackingEnabled: boolean("meta_tracking_enabled").default(false).notNull(),
+  metaTestEventCode: varchar("meta_test_event_code", { length: 50 }),
+  metaLastEventAt: timestamp("meta_last_event_at", { withTimezone: true }),
+  metaLastEventError: text("meta_last_event_error"),
   createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
 });

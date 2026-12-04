@@ -3,6 +3,8 @@ import { Check, MessageCircle, PackageCheck, PhoneCall, Truck } from "lucide-rea
 import { formatPrice } from "@/shared/lib/format";
 import { formatPhone, whatsappHref } from "@/shared/lib/phone";
 import { ACCOUNT_PATH, ACCOUNT_REGISTER_PATH } from "@/features/account/constants";
+import { MetaEvent } from "@/features/meta/components/MetaEvent";
+import { purchaseParams } from "@/features/meta/utils";
 import { TRACKING_PATH } from "@/features/tracking/constants";
 import type { PlacedOrder } from "../types";
 import { buildOrderWhatsAppMessage } from "../utils";
@@ -39,6 +41,7 @@ export function CheckoutSuccess({ order, whatsapp, hasAccount }: CheckoutSuccess
 
   return (
     <section className="mx-auto flex max-w-[560px] flex-col items-center px-4 py-20 text-center md:py-28">
+      <MetaEvent name="Purchase" eventId={order.eventId} params={purchaseParams(order)} />
       <span className="flex h-16 w-16 items-center justify-center rounded-full bg-[var(--som-primary)] text-white">
         <Check size={28} strokeWidth={1.6} aria-hidden />
       </span>

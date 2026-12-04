@@ -45,4 +45,7 @@ export const settingsSchema = z.object({
   delivery_hours: optionalText(255, "Texte trop long"),
   primary_color: z.string().regex(HEX_COLOR_REGEX, "Couleur invalide"),
   secondary_color: z.string().regex(HEX_COLOR_REGEX, "Couleur invalide"),
+  meta_pixel_id: optionalMatch(32, /^\d{0,32}$/, "L'identifiant du pixel ne contient que des chiffres"),
+  meta_tracking_enabled: z.boolean(),
+  meta_test_event_code: optionalMatch(50, /^[A-Za-z0-9]{0,50}$/, "Code de test invalide"),
 });
