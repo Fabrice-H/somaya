@@ -1,7 +1,7 @@
 export const SITE = {
   name: "SO'MAYA",
   tagline: "La qualité, notre référence",
-  url: "https://somaya.ci",
+  url: "https://maison-somaya.com",
   locale: "fr_CI",
   currency: "XOF",
   address: "Angré Château, Abidjan — Côte d'Ivoire",
