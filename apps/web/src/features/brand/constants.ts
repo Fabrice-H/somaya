@@ -11,9 +11,9 @@ export const COLLECTION_COLORS = [
 ] as const;
 
 export const KEY_FIGURES = [
-  { value: "1", label: "Année" },
+  { value: "2", label: "Années" },
   { value: "+350", label: "Pièces vendues" },
-  { value: "2", label: "Pop-ups réussis" },
+  { value: "6", label: "Événements" },
   { value: "1", label: "Showroom" },
 ];
 
@@ -23,6 +23,6 @@ export const FIRSTS = [
 ];
 
 export const COMMUNITY_FIGURES = [
-  { value: "+350", label: "Clientes satisfaites" },
-  { value: "2", label: "Événements réussis" },
+  { value: "+1 000", label: "Clientes satisfaites" },
+  { value: "6", label: "Événements réussis" },
 ];
