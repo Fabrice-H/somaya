@@ -9,7 +9,7 @@ export const metadata: Metadata = {
 
 export default function PolitiqueConfidentialitePage() {
   return (
-    <LegalPageLayout title="Politique de Confidentialité" lastUpdated="16 Août 2026">
+    <LegalPageLayout title="Politique de Confidentialité" lastUpdated="4 décembre 2026">
       <PrivacyPolicyContent />
     </LegalPageLayout>
   );
