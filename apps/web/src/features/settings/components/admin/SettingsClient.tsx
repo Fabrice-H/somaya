@@ -6,6 +6,7 @@ import type { AutomationsOverview } from "@/features/automations/types";
 import { ColorsManager } from "@/features/colors/components/admin/ColorsManager";
 import type { ProductColor } from "@/features/colors/types";
 import type { DeliveryZone } from "@/features/delivery/types";
+import type { MetaStatus } from "@/features/meta/types";
 import { HeroBannerForm } from "@/features/home/components/admin/HeroBannerForm";
 import type { HeroBannerData } from "@/features/home/types";
 import { TestimonialsManager } from "@/features/testimonials/components/admin/TestimonialsManager";
@@ -19,6 +20,7 @@ import { ContactTab } from "./settings/ContactTab";
 import { DeliveryTab } from "./settings/DeliveryTab";
 import { SaveBar } from "./settings/SaveBar";
 import { StoreTab } from "./settings/StoreTab";
+import { TrackingTab } from "./settings/TrackingTab";
 import { isFormTab, SETTINGS_TABS, type SettingsTab } from "./settings/tabs";
 
 type SettingsClientProps = {
@@ -28,6 +30,7 @@ type SettingsClientProps = {
   automations: AutomationsOverview;
   colors: ProductColor[];
   deliveryZones: DeliveryZone[];
+  metaStatus: MetaStatus;
 };
 
 export function SettingsClient({
@@ -37,6 +40,7 @@ export function SettingsClient({
   automations,
   colors,
   deliveryZones,
+  metaStatus,
 }: SettingsClientProps) {
   const { form, updateField, submit, isPending, message } = useSettingsForm(settings);
   const [activeTab, setActiveTab] = useState<SettingsTab>("boutique");
@@ -58,6 +62,7 @@ export function SettingsClient({
               <DeliveryTab form={form} onChange={updateField} deliveryZones={deliveryZones} />
             )}
             {activeTab === "apparence" && <AppearanceTab form={form} onChange={updateField} />}
+            {activeTab === "suivi" && <TrackingTab form={form} onChange={updateField} status={metaStatus} />}
             <SaveBar isPending={isPending} message={message} onSave={submit} />
           </div>
         )}

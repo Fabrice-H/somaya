@@ -19,6 +19,9 @@ export function toStoreSettings(row: StoreSettingsRow): StoreSettings {
     delivery_hours: row.deliveryHours,
     primary_color: row.primaryColor || SETTINGS_DEFAULTS.primaryColor,
     secondary_color: row.secondaryColor || SETTINGS_DEFAULTS.secondaryColor,
+    meta_pixel_id: row.metaPixelId,
+    meta_tracking_enabled: row.metaTrackingEnabled,
+    meta_test_event_code: row.metaTestEventCode,
     created_at: row.createdAt.toISOString(),
     updated_at: row.updatedAt.toISOString(),
   };
@@ -40,5 +43,8 @@ export function toSettingsInput(settings: StoreSettings | null): SettingsInput {
     delivery_hours: settings?.delivery_hours || "",
     primary_color: settings?.primary_color ?? SETTINGS_DEFAULTS.primaryColor,
     secondary_color: settings?.secondary_color ?? SETTINGS_DEFAULTS.secondaryColor,
+    meta_pixel_id: settings?.meta_pixel_id || "",
+    meta_tracking_enabled: settings?.meta_tracking_enabled ?? false,
+    meta_test_event_code: settings?.meta_test_event_code || "",
   };
 }

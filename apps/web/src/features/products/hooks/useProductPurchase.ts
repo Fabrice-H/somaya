@@ -1,5 +1,7 @@
 import { useMemo, useState } from "react";
 import { useCartStore } from "@/features/cart/store";
+import { trackMetaEvent } from "@/features/meta/client";
+import { addToCartParams } from "@/features/meta/utils";
 import type { ProductWithCategoryAndLots } from "@/shared/lib/db/schema";
 import type { SelectedLotItem } from "../types";
 import { toLotOptions, variantLabel } from "../utils";
@@ -97,6 +99,7 @@ export function useProductPurchase(product: ProductWithCategoryAndLots) {
     );
 
     if (result.stockLimitReached) setError("Stock maximum atteint");
+    trackMetaEvent("AddToCart", addToCartParams(product, selectedItem?.lotPrice ?? null, quantity));
     setAdded(true);
     setTimeout(() => setAdded(false), FEEDBACK_DURATION_MS);
   };

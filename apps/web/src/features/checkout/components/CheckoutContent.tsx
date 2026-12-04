@@ -6,6 +6,8 @@ import { useHasMounted } from "@/shared/hooks/useHasMounted";
 import { CheckoutGate } from "@/features/account/components/CheckoutGate";
 import { lineTotal } from "@/features/cart/utils";
 import type { DeliveryZoneOption } from "@/features/delivery/types";
+import { MetaEvent } from "@/features/meta/components/MetaEvent";
+import { initiateCheckoutParams } from "@/features/meta/utils";
 import { useCheckout } from "../hooks/useCheckout";
 import type { CheckoutFormValues } from "../schemas";
 import { CheckoutStepper } from "./CheckoutStepper";
@@ -79,6 +81,7 @@ export function CheckoutContent({
   return (
     <div className="mx-auto max-w-[1180px] px-4 pb-20 pt-10 md:px-8 md:pb-28 md:pt-14">
       <h1 className="sr-only">Finaliser la commande</h1>
+      <MetaEvent name="InitiateCheckout" params={initiateCheckoutParams(checkout.items)} />
       <CheckoutStepper current={checkout.step} onSelect={checkout.goTo} />
 
       <div className="mt-12 grid items-start gap-12 md:mt-16 lg:grid-cols-[1fr_380px] lg:gap-20">

@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { MetaEvent } from "@/features/meta/components/MetaEvent";
+import { viewContentParams } from "@/features/meta/utils";
 import { ProductDetail } from "@/features/products/components/detail/ProductDetail";
 import { RelatedProducts } from "@/features/products/components/RelatedProducts";
 import { buildProductJsonLd, buildProductMetadata } from "@/features/products/seo";
@@ -47,6 +49,7 @@ export default async function ProductPage({ params }: Props) {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(buildProductJsonLd(product)).replace(/</g, "\\u003c") }}
       />
       <ProductDetail product={product} variants={variants} />
+      <MetaEvent name="ViewContent" params={viewContentParams(product)} />
       <RelatedProducts products={relatedProducts} />
     </>
   );
