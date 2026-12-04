@@ -107,7 +107,7 @@ export function AboutContent({ whatsapp }: { whatsapp: string }) {
       >
         <div className="mx-auto max-w-[1100px]">
           <div className="text-center">
-            <p className={aboutEyebrow}>1 an de style</p>
+            <p className={aboutEyebrow}>2 ans de style</p>
             <h2 id="figures-title" className={aboutTitle}>
               Nos succès
             </h2>
@@ -178,7 +178,7 @@ export function AboutContent({ whatsapp }: { whatsapp: string }) {
       <section className="px-4 py-20 text-center md:py-28">
         <div className="mx-auto max-w-[620px]">
           <p className={aboutEyebrow}>Merci</p>
-          <h2 className={aboutTitle}>1 an de pur bonheur</h2>
+          <h2 className={aboutTitle}>2 ans de pur bonheur</h2>
           <p className={`${aboutBody} mx-auto mt-5 max-w-[520px]`}>
             Merci à notre belle communauté qui nous soutient depuis le premier jour. Ensemble, continuons à célébrer
             l&apos;élégance ivoirienne.
