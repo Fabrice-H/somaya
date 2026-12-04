@@ -38,7 +38,10 @@ export function CookieNotice() {
     >
       <p className="m-0 min-w-0 flex-1">
         Nous utilisons des cookies pour mesurer nos campagnes et améliorer la boutique.{" "}
-        <Link href="/confidentialite" className="underline underline-offset-4 hover:text-[var(--som-primary)]">
+        <Link
+          href="/politique-confidentialite"
+          className="underline underline-offset-4 hover:text-[var(--som-primary)]"
+        >
           En savoir plus
         </Link>
       </p>
