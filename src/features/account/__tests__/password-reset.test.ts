@@ -39,10 +39,10 @@ describe("resetPasswordSchema", () => {
 
 describe("buildAdminResetMessage", () => {
   it("contient le code, la durée et le lien", () => {
-    const message = buildAdminResetMessage("Awa", "123456", 30, "https://somaya.ci");
+    const message = buildAdminResetMessage("Awa", "123456", 30, "https://maison-somaya.com");
     expect(message).toContain("Bonjour Awa");
     expect(message).toContain("123456");
     expect(message).toContain("30 minutes");
-    expect(message).toContain("https://somaya.ci/compte/mot-de-passe-oublie?etape=code");
+    expect(message).toContain("https://maison-somaya.com/compte/mot-de-passe-oublie?etape=code");
   });
 });
