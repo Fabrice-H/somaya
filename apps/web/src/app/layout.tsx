@@ -1,3 +1,4 @@
+import { META_DOMAIN_VERIFICATION } from "@/features/meta/constants";
 import type { Metadata } from "next";
 import { Poppins } from "next/font/google";
 import { Providers } from "@/shared/providers/Providers";
@@ -11,6 +12,7 @@ const poppins = Poppins({
 });
 
 export const metadata: Metadata = {
+  other: { "facebook-domain-verification": META_DOMAIN_VERIFICATION },
   title: "SO'MAYA | La Qualité, Notre Référence",
   description:
     "Découvrez SO'MAYA, votre destination mode à Abidjan. Bijoux, sacs, montres, tuniques et boubous sélectionnés avec soin. L'élégance africaine moderne.",
