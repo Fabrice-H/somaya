@@ -56,8 +56,8 @@ export async function placeOrder(input: unknown): Promise<PlaceOrderResult> {
   if (!isPickup && !zone) {
     return {
       ok: false,
-      error: "Choisissez votre commune de livraison.",
-      fieldErrors: { commune: ["Cette commune n'est plus proposée, choisissez-en une autre"] },
+      error: "Choisissez votre zone de livraison.",
+      fieldErrors: { commune: ["Cette zone n'est plus proposée, choisissez-en une autre"] },
     };
   }
 

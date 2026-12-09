@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Mail, MessageCircle, Phone } from "lucide-react";
+import { Clock, Mail, MapPin, MessageCircle, Phone } from "lucide-react";
 import { getFooterCategories, getStoreContact } from "@/features/settings/server/queries";
 import { FacebookIcon, InstagramIcon, TikTokIcon } from "@/shared/components/icons/SocialIcons";
 import { LEGAL_LINKS } from "@/shared/config/navigation";
@@ -92,6 +92,14 @@ export async function Footer() {
                   <MessageCircle size={16} strokeWidth={1.5} aria-hidden />
                   WhatsApp : {localPhone(contact.whatsapp)}
                 </a>
+              </li>
+              <li className={`${linkClass} inline-flex items-start gap-2.5`}>
+                <MapPin size={16} strokeWidth={1.5} aria-hidden className="mt-0.5 shrink-0" />
+                <span>{contact.address.split("\n").slice(0, 2).join(", ")}</span>
+              </li>
+              <li className={`${linkClass} inline-flex items-start gap-2.5`}>
+                <Clock size={16} strokeWidth={1.5} aria-hidden className="mt-0.5 shrink-0" />
+                <span>{contact.hours.split("\n").join(" · ")}</span>
               </li>
               {contact.email && (
                 <li>

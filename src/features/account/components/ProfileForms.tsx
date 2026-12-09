@@ -68,7 +68,7 @@ export function ProfileForm({ customer, communes }: { customer: AccountCustomer;
         )}
       </CheckoutField>
       <div className="grid gap-5 sm:grid-cols-2">
-        <CheckoutField id="commune" label="Commune" error={errors.commune}>
+        <CheckoutField id="commune" label="Zone de livraison" error={errors.commune}>
           {(props) => (
             <select
               {...props}

@@ -51,7 +51,7 @@ export function ShippingStep({
           description="Abidjan en 24h, environs en 48 à 72h."
           aside={
             <span className={selectedFee === null ? "text-[var(--som-gray)]" : "text-[var(--som-ink)]"}>
-              {selectedFee === null ? "Selon la commune" : selectedFee > 0 ? formatPrice(selectedFee) : "Offerte"}
+              {selectedFee === null ? "Selon la zone" : selectedFee > 0 ? formatPrice(selectedFee) : "Offerte"}
             </span>
           }
         />
@@ -82,7 +82,13 @@ export function ShippingStep({
 
       {deliveryMethod === "delivery" && (
         <div className="mt-8 grid gap-5">
-          <CheckoutField id="commune" label="Commune" required error={fieldErrors.commune}>
+          <CheckoutField
+            id="commune"
+            label="Zone de livraison"
+            required
+            error={fieldErrors.commune}
+            hint="Choisissez la zone qui correspond à votre quartier, les frais s'ajustent automatiquement."
+          >
             {(props) => (
               <select
                 {...props}
@@ -91,7 +97,7 @@ export function ShippingStep({
                 className="input-som cursor-pointer"
               >
                 <option value="" disabled>
-                  Sélectionnez votre commune
+                  Sélectionnez votre zone
                 </option>
                 {deliveryZones.map((zone) => (
                   <option key={zone.name} value={zone.name}>
