@@ -1,4 +1,5 @@
 import type { ProductLot } from "@/shared/lib/db/schema";
+import { NEW_PRODUCT_MAX_AGE_DAYS } from "./constants";
 import type {
   AdminProductFilters,
   LotOption,
@@ -8,6 +9,11 @@ import type {
   ProductStats,
   ProductSummary,
 } from "./types";
+
+export function isRecentlyAdded(createdAt: Date | string, now = new Date()): boolean {
+  const age = now.getTime() - new Date(createdAt).getTime();
+  return age >= 0 && age <= NEW_PRODUCT_MAX_AGE_DAYS * 24 * 60 * 60 * 1000;
+}
 
 export function toLotOptions(lots: ProductLot[]): LotOption[] {
   return lots.map((lot) => {
