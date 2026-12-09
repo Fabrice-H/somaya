@@ -14,5 +14,5 @@ export const CONTACT_DEFAULTS = {
   facebook: "https://www.facebook.com/MadeyaCado",
   tiktok: "somayashop",
   address: "Angré Château\nNon loin du Collège International les Vallées d'Angré\n08 BP 2190 Abj 08",
-  hours: "Lun - Sam : 9h00 - 19h00\nDimanche : Fermé",
+  hours: "Lundi au samedi : 9h à 19h\nDimanche : fermé",
 } as const;

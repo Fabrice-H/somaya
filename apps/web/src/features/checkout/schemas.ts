@@ -47,7 +47,7 @@ export const checkoutSchema = z
       ctx.addIssue({ code: "custom", path: ["operator"], message: "Choisissez votre opérateur mobile money" });
     }
     if (deliveryMethod === "delivery" && !customer.commune) {
-      ctx.addIssue({ code: "custom", path: ["customer", "commune"], message: "Choisissez votre commune" });
+      ctx.addIssue({ code: "custom", path: ["customer", "commune"], message: "Choisissez votre zone de livraison" });
     }
   });
 

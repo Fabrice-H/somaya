@@ -69,7 +69,7 @@ export function useCheckout(initialCustomer: CheckoutFormValues | null, communes
 
   const continueFromShipping = () => {
     if (deliveryMethod === "delivery" && !communes.includes(customer.commune)) {
-      setFieldErrors((current) => ({ ...current, commune: ["Choisissez votre commune"] }));
+      setFieldErrors((current) => ({ ...current, commune: ["Choisissez votre zone de livraison"] }));
       return;
     }
     goTo(2);
