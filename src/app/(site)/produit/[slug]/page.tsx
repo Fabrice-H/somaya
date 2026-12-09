@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { MetaEvent } from "@/features/meta/components/MetaEvent";
 import { viewContentParams } from "@/features/meta/utils";
 import { ProductDetail } from "@/features/products/components/detail/ProductDetail";
+import { isRecentlyAdded } from "@/features/products/utils";
 import { RelatedProducts } from "@/features/products/components/RelatedProducts";
 import { buildProductJsonLd, buildProductMetadata } from "@/features/products/seo";
 import {
@@ -48,7 +49,11 @@ export default async function ProductPage({ params }: Props) {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(buildProductJsonLd(product)).replace(/</g, "\\u003c") }}
       />
-      <ProductDetail product={product} variants={variants} />
+      <ProductDetail
+        product={product}
+        variants={variants}
+        isNew={product.isNew && isRecentlyAdded(product.createdAt)}
+      />
       <MetaEvent name="ViewContent" params={viewContentParams(product)} />
       <RelatedProducts products={relatedProducts} />
     </>

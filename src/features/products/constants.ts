@@ -8,6 +8,8 @@ export const ADMIN_PRODUCTS_PER_PAGE = 12;
 
 export const PRODUCT_MAX_IMAGES = 5;
 
+export const NEW_PRODUCT_MAX_AGE_DAYS = 7;
+
 export const STOCK_FILTER_OPTIONS = [
   { value: "in_stock", label: "En stock" },
   { value: "low_stock", label: "Stock faible" },

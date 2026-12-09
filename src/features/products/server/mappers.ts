@@ -5,6 +5,7 @@ import type {
   ProductWithCategoryAndLots,
 } from "@/shared/lib/db/schema";
 import type { Product, ProductColorRef, ProductSummary, ProductVariantSummary, ShopProduct } from "../types";
+import { isRecentlyAdded } from "../utils";
 
 export const toColorRef = (color: ProductColorRow | null | undefined): ProductColorRef | null =>
   color ? { id: color.id, name: color.name, slug: color.slug, hex: color.hex } : null;
@@ -29,7 +30,7 @@ export function toProductSummary(product: ProductWithCategoryAndLots): ProductSu
     price: Number(product.price),
     oldPrice: product.oldPrice ? Number(product.oldPrice) : null,
     images: product.images ?? [],
-    isNew: product.isNew,
+    isNew: product.isNew && isRecentlyAdded(product.createdAt),
     isBestseller: product.isBestseller,
     isFeatured: product.isFeatured,
     stock: product.stock,

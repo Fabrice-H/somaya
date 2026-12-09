@@ -16,9 +16,9 @@ import { OptionPicker } from "./OptionPicker";
 import { ProductGallery } from "./ProductGallery";
 import { ProductReassurance } from "./ProductReassurance";
 
-function productBadge(product: ProductWithCategoryAndLots, discount: number) {
+function productBadge(product: ProductWithCategoryAndLots, discount: number, isNew: boolean) {
   if (discount > 0) return `−${discount} %`;
-  if (product.isNew) return "Nouveau";
+  if (isNew) return "Nouveau";
   if (product.isBestseller) return "Best-seller";
   if (product.isFeatured) return "Must-have";
   return null;
@@ -27,16 +27,17 @@ function productBadge(product: ProductWithCategoryAndLots, discount: number) {
 type ProductDetailProps = {
   product: ProductWithCategoryAndLots;
   variants?: ProductVariantSummary[];
+  isNew?: boolean;
 };
 
-export function ProductDetail({ product, variants = [] }: ProductDetailProps) {
+export function ProductDetail({ product, variants = [], isNew = false }: ProductDetailProps) {
   const purchase = useProductPurchase(product);
   const isWishlisted = useWishlistStore((state) => state.productIds.includes(product.id));
   const toggleWishlist = useWishlistStore((state) => state.toggle);
 
   const oldPrice = product.oldPrice ? Number(product.oldPrice) : null;
   const discount = purchase.selectedItem ? 0 : discountPercent(purchase.unitPrice, oldPrice);
-  const badge = productBadge(product, discount);
+  const badge = productBadge(product, discount, isNew);
   const images = purchase.selectedItem
     ? [purchase.selectedItem.itemImage]
     : product.images?.length

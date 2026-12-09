@@ -14,7 +14,11 @@ const FLAGS: { key: Flag; title: string; description: string }[] = [
     title: "En ligne",
     description: "Visible dans la boutique. Désactivez pour le masquer sans le supprimer.",
   },
-  { key: "is_new", title: "Nouveauté", description: "Affiche le badge « New » sur le produit." },
+  {
+    key: "is_new",
+    title: "Nouveauté",
+    description: "Affiche le badge « Nouveau » pendant 7 jours après l'ajout du produit, puis il disparaît tout seul.",
+  },
   { key: "is_bestseller", title: "Best-seller", description: "Apparaît dans la sélection des meilleures ventes." },
   { key: "is_featured", title: "Coup de cœur", description: "Mis en avant sur la page d'accueil." },
 ];
