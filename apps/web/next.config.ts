@@ -7,7 +7,7 @@ const contentSecurityPolicy = [
   `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""} https://vercel.live https://connect.facebook.net`,
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob: https://res.cloudinary.com https://images.unsplash.com https://vercel.live https://vercel.com https://www.facebook.com",
-  "media-src 'self' blob: https://res.cloudinary.com",
+  "media-src 'self' blob: https://res.cloudinary.com https://*.r2.dev",
   "font-src 'self' data: https://vercel.live",
   "connect-src 'self' https://api.cloudinary.com https://graph.facebook.com https://www.facebook.com https://connect.facebook.net https://vercel.live wss://ws-us3.pusher.com",
   "frame-src https://www.google.com https://vercel.live https://www.facebook.com",
