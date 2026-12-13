@@ -9,14 +9,16 @@ import { normalizeRichText, parsePositionInput } from "@/features/categories/uti
 import { CategoryActiveToggle } from "./CategoryActiveToggle";
 import { CategoryFormActions } from "./CategoryFormActions";
 import { CategoryImageField } from "./CategoryImageField";
+import { CategoryParentField } from "./CategoryParentField";
 import { CategoryTextField } from "./CategoryTextField";
 import type { Category } from "@/features/categories/types";
 
 type CategoryFormProps = {
   category?: Category;
+  categories?: Category[];
 };
 
-export function CategoryForm({ category }: CategoryFormProps) {
+export function CategoryForm({ category, categories = [] }: CategoryFormProps) {
   const { form, loading, isDirty, change, changeName, submit } = useCategoryForm(category);
 
   return (
@@ -62,6 +64,14 @@ export function CategoryForm({ category }: CategoryFormProps) {
                 className="tabular-nums"
                 hint="Les plus petits numéros s'affichent en premier."
               />
+              <div className="md:col-span-2">
+                <CategoryParentField
+                  categories={categories}
+                  currentId={category?.id}
+                  value={form.parent_id}
+                  onChange={(parentId) => change({ parent_id: parentId })}
+                />
+              </div>
               <div className="md:col-span-2">
                 <RichTextEditor
                   value={form.description || ""}

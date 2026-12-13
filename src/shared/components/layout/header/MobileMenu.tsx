@@ -3,6 +3,8 @@ import { createPortal } from "react-dom";
 import Link from "next/link";
 import { X } from "lucide-react";
 import { MOBILE_NAV_AFTER, MOBILE_NAV_BEFORE } from "@/shared/config/navigation";
+import { buildNavTree } from "./tree";
+import { flattenNavTree } from "./flatten";
 import type { NavCategory } from "./types";
 
 export function MobileMenu({
@@ -14,11 +16,7 @@ export function MobileMenu({
   categories: NavCategory[];
   onClose: () => void;
 }) {
-  const links = [
-    ...MOBILE_NAV_BEFORE,
-    ...categories.map((category) => ({ label: category.name, href: `/catalogue/${category.slug}` })),
-    ...MOBILE_NAV_AFTER,
-  ];
+  const categoryItems = flattenNavTree(buildNavTree(categories));
 
   const mounted = useSyncExternalStore(subscribeNever, isClient, isServer);
   if (!mounted) return null;
@@ -68,7 +66,41 @@ export function MobileMenu({
 
         <nav aria-label="Navigation mobile" className="flex-1 overflow-y-auto px-6 pb-10 pt-3">
           <ul className="m-0 list-none p-0">
-            {links.map((item) => (
+            {MOBILE_NAV_BEFORE.map((item) => (
+              <li key={item.href} className="border-b border-[#e6e6e6]">
+                <Link
+                  href={item.href}
+                  onClick={onClose}
+                  className="flex min-h-[64px] items-center text-[13.5px] uppercase tracking-[0.2em] text-[var(--som-ink)] transition-colors active:text-[var(--som-primary)]"
+                >
+                  {item.label}
+                </Link>
+              </li>
+            ))}
+
+            {categoryItems.map((item) => (
+              <li key={item.id} className="border-b border-[#e6e6e6]">
+                <Link
+                  href={`/catalogue/${item.slug}`}
+                  onClick={onClose}
+                  style={{ paddingLeft: item.depth * 16 }}
+                  className={`flex items-center transition-colors active:text-[var(--som-primary)] ${
+                    item.depth === 0
+                      ? "min-h-[64px] text-[13.5px] uppercase tracking-[0.2em] text-[var(--som-ink)]"
+                      : "min-h-[52px] text-[13px] tracking-[0.08em] text-[#555]"
+                  }`}
+                >
+                  {item.depth > 0 && (
+                    <span aria-hidden className="mr-2 text-[var(--som-gray)]">
+                      └
+                    </span>
+                  )}
+                  {item.name}
+                </Link>
+              </li>
+            ))}
+
+            {MOBILE_NAV_AFTER.map((item) => (
               <li key={item.href} className="border-b border-[#e6e6e6]">
                 <Link
                   href={item.href}

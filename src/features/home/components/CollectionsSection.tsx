@@ -22,7 +22,7 @@ function getCategoryImage(category: Category): string {
 }
 
 export function CollectionsSection({ categories }: CollectionsSectionProps) {
-  const displayCategories = categories.slice(0, 5);
+  const displayCategories = categories.filter((category) => !category.parentId).slice(0, 5);
 
   if (displayCategories.length === 0) {
     return null;

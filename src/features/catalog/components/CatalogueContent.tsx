@@ -12,16 +12,28 @@ import { ShopTopBar } from "@/shared/components/listing/ShopTopBar";
 import type { EmptySuggestion, FilterChip } from "@/shared/components/listing/types";
 import { isOutOfStock } from "@/features/products/utils";
 import { NO_FILTERS, PRICE_RANGES, SORT_OPTIONS } from "../constants";
-import type { CatalogueFilters, PriceRangeKey, SortOption } from "../types";
-import { compareProducts, countByCategory, matchesFilters } from "../utils";
+import type { CatalogueCategory, CatalogueCategoryNode, CatalogueFilters, PriceRangeKey, SortOption } from "../types";
+import {
+  buildCategoryTree,
+  collectDescendantSlugs,
+  compareProducts,
+  countByCategory,
+  matchesFilters,
+  pruneEmpty,
+  subtreeCounts,
+} from "../utils";
 import type { ShopProduct } from "@/features/products/types";
 
 interface CatalogueContentProps {
-  categories: Array<{ id: string; name: string; slug: string; imageUrl?: string | null }>;
+  categories: CatalogueCategory[];
   products: ShopProduct[];
   initialSearchQuery?: string;
   initialCategory?: string | null;
   title?: string;
+}
+
+function flattenNodes(nodes: CatalogueCategoryNode[]): CatalogueCategoryNode[] {
+  return nodes.flatMap((node) => [node, ...flattenNodes(node.children)]);
 }
 
 export function CatalogueContent({
@@ -43,8 +55,17 @@ export function CatalogueContent({
   const [sortBy, setSortBy] = useState<SortOption>("newest");
   const [isFilterOpen, setIsFilterOpen] = useState(false);
 
-  const categoryCounts = useMemo(() => countByCategory(products), [products]);
-  const visibleCategories = categories.filter((c) => categoryCounts[c.slug]);
+  const ownCounts = useMemo(() => countByCategory(products), [products]);
+  const categoryNodes = useMemo(() => {
+    const tree = buildCategoryTree(categories);
+    const totals = subtreeCounts(tree, ownCounts);
+    return flattenNodes(pruneEmpty(tree, totals));
+  }, [categories, ownCounts]);
+  const totals = useMemo(() => subtreeCounts(buildCategoryTree(categories), ownCounts), [categories, ownCounts]);
+  const activeSlugs = useMemo(
+    () => (activeCategory ? collectDescendantSlugs(categories, activeCategory) : null),
+    [activeCategory, categories]
+  );
 
   const filters = useMemo<CatalogueFilters>(
     () => ({ query: searchQuery.toLowerCase().trim(), category: activeCategory, priceRange, inStockOnly, onSaleOnly }),
@@ -52,9 +73,9 @@ export function CatalogueContent({
   );
 
   const filteredProducts = useMemo(() => {
-    const result = products.filter((p) => matchesFilters(p, filters));
+    const result = products.filter((p) => matchesFilters(p, filters, activeSlugs));
     return result.sort(compareProducts(sortBy));
-  }, [products, filters, sortBy]);
+  }, [products, filters, activeSlugs, sortBy]);
 
   const clearSearch = () => router.replace(pathname, { scroll: false });
   const clearFilters = () => {
@@ -65,7 +86,7 @@ export function CatalogueContent({
   };
 
   const filterCount = [activeCategory, priceRange, inStockOnly, onSaleOnly].filter(Boolean).length;
-  const categoryLabel = visibleCategories.find((c) => c.slug === activeCategory)?.name;
+  const categoryLabel = categories.find((c) => c.slug === activeCategory)?.name;
   const priceLabel = PRICE_RANGES.find((r) => r.key === priceRange)?.label;
 
   const chips = [
@@ -86,7 +107,7 @@ export function CatalogueContent({
             label: chip.label,
             onClick: chip.onRemove,
             count: products.filter((p) =>
-              matchesFilters(p, { ...filters, [chip.key]: NO_FILTERS[chip.key as keyof CatalogueFilters] })
+              matchesFilters(p, { ...filters, [chip.key]: NO_FILTERS[chip.key as keyof CatalogueFilters] }, activeSlugs)
             ).length,
           }))
           .filter((s) => s.count > 0);
@@ -97,15 +118,16 @@ export function CatalogueContent({
         <OptionButton active={activeCategory === null} onClick={() => setActiveCategory(null)} count={products.length}>
           Tout
         </OptionButton>
-        {visibleCategories.map((category) => (
-          <OptionButton
-            key={category.id}
-            active={activeCategory === category.slug}
-            onClick={() => setActiveCategory(category.slug)}
-            count={categoryCounts[category.slug]}
-          >
-            {category.name}
-          </OptionButton>
+        {categoryNodes.map((node) => (
+          <div key={node.id} style={{ paddingLeft: node.depth * 14 }}>
+            <OptionButton
+              active={activeCategory === node.slug}
+              onClick={() => setActiveCategory(node.slug)}
+              count={totals[node.slug]}
+            >
+              {node.name}
+            </OptionButton>
+          </div>
         ))}
       </FilterGroup>
 

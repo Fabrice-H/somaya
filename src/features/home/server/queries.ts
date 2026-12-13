@@ -54,7 +54,7 @@ export async function getHomePageData() {
   return {
     heroBanner,
     universes,
-    categories: categories.slice(0, HOME_LIMITS.categories),
+    categories: categories.filter((category) => !category.parentId).slice(0, HOME_LIMITS.categories),
     latest,
     featured,
     bestsellers,

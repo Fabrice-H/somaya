@@ -8,6 +8,7 @@ export function toAdminCategory(row: CategoryRow): Category {
     slug: row.slug,
     description: row.description,
     image_url: row.imageUrl,
+    parent_id: row.parentId,
     position: row.position,
     is_active: row.isActive,
     created_at: row.createdAt.toISOString(),
