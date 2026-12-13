@@ -103,6 +103,21 @@ export function collectDescendantSlugs(categories: CatalogueCategory[], rootSlug
   return slugs;
 }
 
+export function categoryTrail(categories: CatalogueCategory[], slug: string): CatalogueCategory[] {
+  const bySlug = new Map(categories.map((category) => [category.slug, category]));
+  const byId = new Map(categories.map((category) => [category.id, category]));
+  const trail: CatalogueCategory[] = [];
+  const seen = new Set<string>();
+
+  let current = bySlug.get(slug);
+  while (current && !seen.has(current.id)) {
+    seen.add(current.id);
+    trail.unshift(current);
+    current = current.parentId ? byId.get(current.parentId) : undefined;
+  }
+  return trail;
+}
+
 export function subtreeCounts(
   nodes: CatalogueCategoryNode[],
   ownCounts: Record<string, number>

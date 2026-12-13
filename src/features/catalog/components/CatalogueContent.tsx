@@ -15,6 +15,7 @@ import { NO_FILTERS, PRICE_RANGES, SORT_OPTIONS } from "../constants";
 import type { CatalogueCategory, CatalogueCategoryNode, CatalogueFilters, PriceRangeKey, SortOption } from "../types";
 import {
   buildCategoryTree,
+  categoryTrail,
   collectDescendantSlugs,
   compareProducts,
   countByCategory,
@@ -66,6 +67,15 @@ export function CatalogueContent({
     () => (activeCategory ? collectDescendantSlugs(categories, activeCategory) : null),
     [activeCategory, categories]
   );
+  const breadcrumb = useMemo(() => {
+    const rootLabel = title === "La boutique" ? "Boutique" : title;
+    if (!activeCategory) return [{ label: rootLabel }];
+    const ancestors = categoryTrail(categories, activeCategory).map((node) => ({
+      label: node.name,
+      href: `/catalogue/${node.slug}`,
+    }));
+    return ancestors.length > 0 ? [{ label: "Boutique", href: "/catalogue" }, ...ancestors] : [{ label: rootLabel }];
+  }, [activeCategory, categories, title]);
 
   const filters = useMemo<CatalogueFilters>(
     () => ({ query: searchQuery.toLowerCase().trim(), category: activeCategory, priceRange, inStockOnly, onSaleOnly }),
@@ -153,7 +163,7 @@ export function CatalogueContent({
     <div className="bg-white">
       <div className="mx-auto max-w-[1400px] px-4 md:px-8 lg:px-12">
         <ShopTopBar
-          crumb={title === "La boutique" ? "Boutique" : title}
+          trail={breadcrumb}
           title={title}
           count={filteredProducts.length}
           sortValue={sortBy}

@@ -27,10 +27,11 @@ function productBadge(product: ProductWithCategoryAndLots, discount: number, isN
 type ProductDetailProps = {
   product: ProductWithCategoryAndLots;
   variants?: ProductVariantSummary[];
+  categoryTrail?: { name: string; slug: string }[];
   isNew?: boolean;
 };
 
-export function ProductDetail({ product, variants = [], isNew = false }: ProductDetailProps) {
+export function ProductDetail({ product, variants = [], categoryTrail = [], isNew = false }: ProductDetailProps) {
   const purchase = useProductPurchase(product);
   const isWishlisted = useWishlistStore((state) => state.productIds.includes(product.id));
   const toggleWishlist = useWishlistStore((state) => state.toggle);
@@ -58,17 +59,34 @@ export function ProductDetail({ product, variants = [], isNew = false }: Product
         <Link href="/" className="hover:text-[var(--som-primary)]">
           Accueil
         </Link>
-        <span aria-hidden className="mx-2">
-          /
-        </span>
-        {product.category ? (
-          <Link href={`/catalogue/${product.category.slug}`} className="hover:text-[var(--som-primary)]">
-            {product.category.name}
-          </Link>
+        {categoryTrail.length > 0 ? (
+          <>
+            <span aria-hidden className="mx-2">
+              /
+            </span>
+            <Link href="/catalogue" className="hover:text-[var(--som-primary)]">
+              Boutique
+            </Link>
+            {categoryTrail.map((node) => (
+              <span key={node.slug}>
+                <span aria-hidden className="mx-2">
+                  /
+                </span>
+                <Link href={`/catalogue/${node.slug}`} className="hover:text-[var(--som-primary)]">
+                  {node.name}
+                </Link>
+              </span>
+            ))}
+          </>
         ) : (
-          <Link href="/catalogue" className="hover:text-[var(--som-primary)]">
-            Boutique
-          </Link>
+          <>
+            <span aria-hidden className="mx-2">
+              /
+            </span>
+            <Link href="/catalogue" className="hover:text-[var(--som-primary)]">
+              Boutique
+            </Link>
+          </>
         )}
       </nav>
 

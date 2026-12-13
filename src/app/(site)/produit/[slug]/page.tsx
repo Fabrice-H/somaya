@@ -6,6 +6,8 @@ import { ProductDetail } from "@/features/products/components/detail/ProductDeta
 import { isRecentlyAdded } from "@/features/products/utils";
 import { RelatedProducts } from "@/features/products/components/RelatedProducts";
 import { buildProductJsonLd, buildProductMetadata } from "@/features/products/seo";
+import { getActiveCategories } from "@/features/categories/server/queries";
+import { categoryTrail } from "@/features/catalog/utils";
 import {
   getActiveProductSlugs,
   getColorVariants,
@@ -38,10 +40,15 @@ export default async function ProductPage({ params }: Props) {
   const product = await getProductDetail(slug);
   if (!product) notFound();
 
-  const [relatedProducts, variants] = await Promise.all([
+  const [relatedProducts, variants, activeCategories] = await Promise.all([
     getRelatedProducts(product.id, product.categoryId),
     getColorVariants(product),
+    getActiveCategories(),
   ]);
+
+  const trail = product.category
+    ? categoryTrail(activeCategories, product.category.slug).map((node) => ({ name: node.name, slug: node.slug }))
+    : [];
 
   return (
     <>
@@ -52,6 +59,7 @@ export default async function ProductPage({ params }: Props) {
       <ProductDetail
         product={product}
         variants={variants}
+        categoryTrail={trail}
         isNew={product.isNew && isRecentlyAdded(product.createdAt)}
       />
       <MetaEvent name="ViewContent" params={viewContentParams(product)} />
