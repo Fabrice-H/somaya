@@ -20,3 +20,7 @@ export const NO_FILTERS: CatalogueFilters = {
   inStockOnly: false,
   onSaleOnly: false,
 };
+
+export const CATALOGUE_PAGE_SIZE = 24;
+
+export const CATALOGUE_SORTS = ["newest", "price-asc", "price-desc", "name"] as const;

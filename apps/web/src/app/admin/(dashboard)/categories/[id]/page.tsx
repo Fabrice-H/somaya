@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { getCategoryById } from "@/features/categories/server/queries";
+import { getCategories, getCategoryById } from "@/features/categories/server/queries";
 import { CategoryForm } from "@/features/categories/components/admin/form/CategoryForm";
 
 export const metadata = {
@@ -8,7 +8,7 @@ export const metadata = {
 
 export default async function EditCategoryPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const category = await getCategoryById(id);
+  const [category, categories] = await Promise.all([getCategoryById(id), getCategories()]);
   if (!category) notFound();
-  return <CategoryForm category={category} />;
+  return <CategoryForm category={category} categories={categories} />;
 }

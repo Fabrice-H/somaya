@@ -15,6 +15,10 @@ const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{
 
 const siteOrder = () => [asc(sql`nullif(${products.sortOrder}, 0)`), desc(products.createdAt)];
 
+const stockLast = () => asc(sql`case when ${products.stock} <= 0 then 1 else 0 end`);
+
+const shopOrder = () => [stockLast(), ...siteOrder()];
+
 const summaryRelations = () => ({
   category: true as const,
   color: true as const,
@@ -29,7 +33,7 @@ export const getShopProducts = unstable_cache(
     const rows = await db.query.products.findMany({
       where: eq(products.isActive, true),
       with: summaryRelations(),
-      orderBy: siteOrder(),
+      orderBy: shopOrder(),
     });
     return rows.map(toShopProduct);
   },
@@ -42,7 +46,7 @@ export const getLatestProducts = unstable_cache(
     const rows = await db.query.products.findMany({
       where: eq(products.isActive, true),
       with: summaryRelations(),
-      orderBy: [desc(products.createdAt)],
+      orderBy: [stockLast(), desc(products.createdAt)],
       limit,
     });
     return rows.map(toProductSummary);
@@ -56,7 +60,7 @@ export const getFeaturedProducts = unstable_cache(
     const rows = await db.query.products.findMany({
       where: and(eq(products.isActive, true), eq(products.isFeatured, true)),
       with: summaryRelations(),
-      orderBy: siteOrder(),
+      orderBy: shopOrder(),
       limit,
     });
     return rows.map(toProductSummary);
@@ -77,7 +81,7 @@ export const getProductsByCategorySlugs = unstable_cache(
         )
       ),
       with: summaryRelations(),
-      orderBy: siteOrder(),
+      orderBy: shopOrder(),
       limit,
     });
     return rows.map(toProductSummary);
@@ -91,7 +95,7 @@ export const getBestsellers = unstable_cache(
     const rows = await db.query.products.findMany({
       where: and(eq(products.isActive, true), eq(products.isBestseller, true)),
       with: summaryRelations(),
-      orderBy: [desc(products.viewsCount), asc(products.sortOrder)],
+      orderBy: [stockLast(), desc(products.viewsCount), asc(products.sortOrder)],
       limit,
     });
     return rows.map(toProductSummary);
@@ -114,7 +118,7 @@ export async function getRelatedProducts(productId: string, categoryId: string |
   const rows = await db.query.products.findMany({
     where: and(eq(products.isActive, true), eq(products.categoryId, categoryId), ne(products.id, productId)),
     with: summaryRelations(),
-    orderBy: [desc(products.viewsCount)],
+    orderBy: [stockLast(), desc(products.viewsCount)],
     limit,
   });
   return rows.map(toProductSummary);

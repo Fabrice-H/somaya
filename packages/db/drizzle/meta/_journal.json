@@ -169,6 +169,13 @@
       "when": 1796395932910,
       "tag": "0023_meta_tracking",
       "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "7",
+      "when": 1797177846250,
+      "tag": "0024_category_parent",
+      "breakpoints": true
     }
   ]
 }
