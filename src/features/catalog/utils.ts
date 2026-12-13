@@ -138,3 +138,58 @@ export function pruneEmpty(nodes: CatalogueCategoryNode[], totals: Record<string
     .filter((node) => (totals[node.slug] ?? 0) > 0)
     .map((node) => ({ ...node, children: pruneEmpty(node.children, totals) }));
 }
+
+const SORTS = new Set<SortOption>(["newest", "price-asc", "price-desc", "name"]);
+
+export type CatalogueParams = {
+  page: number;
+  sort: SortOption;
+  price: PriceRangeKey | null;
+  inStock: boolean;
+  onSale: boolean;
+  query: string;
+};
+
+function firstValue(value: string | string[] | undefined): string {
+  return (Array.isArray(value) ? value[0] : value) ?? "";
+}
+
+export function parseCatalogueParams(searchParams: Record<string, string | string[] | undefined>): CatalogueParams {
+  const sortRaw = firstValue(searchParams.tri || searchParams.sort) as SortOption;
+  const priceRaw = firstValue(searchParams.prix || searchParams.price) as PriceRangeKey;
+  const pageRaw = parseInt(firstValue(searchParams.page), 10);
+
+  return {
+    page: Number.isFinite(pageRaw) && pageRaw > 0 ? pageRaw : 1,
+    sort: SORTS.has(sortRaw) ? sortRaw : "newest",
+    price: PRICE_RANGES.some((range) => range.key === priceRaw) ? priceRaw : null,
+    inStock: firstValue(searchParams.stock) === "1",
+    onSale: firstValue(searchParams.promo) === "1",
+    query: firstValue(searchParams.q).trim(),
+  };
+}
+
+export function priceBounds(key: PriceRangeKey | null): { min?: number; max?: number } {
+  if (!key) return {};
+  const range = PRICE_RANGES.find((r) => r.key === key);
+  if (!range) return {};
+  return { min: range.min, max: Number.isFinite(range.max) ? range.max : undefined };
+}
+
+export function totalPages(total: number, pageSize: number): number {
+  return Math.max(1, Math.ceil(total / pageSize));
+}
+
+export function paginationRange(current: number, total: number): (number | "ellipsis")[] {
+  if (total <= 7) return Array.from({ length: total }, (_, i) => i + 1);
+  const pages = new Set<number>([1, total, current, current - 1, current + 1]);
+  const sorted = [...pages].filter((p) => p >= 1 && p <= total).sort((a, b) => a - b);
+  const result: (number | "ellipsis")[] = [];
+  let prev = 0;
+  for (const page of sorted) {
+    if (page - prev > 1) result.push("ellipsis");
+    result.push(page);
+    prev = page;
+  }
+  return result;
+}

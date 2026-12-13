@@ -24,3 +24,22 @@ export type CatalogueFilters = {
   inStockOnly: boolean;
   onSaleOnly: boolean;
 };
+
+export type CatalogueQuery = {
+  categorySlugs: string[] | null;
+  priceMin?: number;
+  priceMax?: number;
+  inStockOnly?: boolean;
+  onSaleOnly?: boolean;
+  query?: string;
+  sort: SortOption;
+  page?: number;
+  pageSize?: number;
+};
+
+export type CatalogueResult = {
+  products: import("@/features/products/types").ShopProduct[];
+  total: number;
+  page: number;
+  pageSize: number;
+};
