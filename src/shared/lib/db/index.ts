@@ -1,10 +1,19 @@
 import "server-only";
-import { neon } from "@neondatabase/serverless";
-import { drizzle } from "drizzle-orm/neon-http";
+import { Pool } from "pg";
+import { drizzle } from "drizzle-orm/node-postgres";
 import { serverEnv } from "../env";
 import * as schema from "./schema";
 
-export const db = drizzle(neon(serverEnv().DATABASE_URL), { schema });
+const connectionString = serverEnv().DATABASE_URL;
+const isLocal = /@(localhost|127\.0\.0\.1|\[::1\])(:\d+)?\//.test(connectionString);
+
+const pool = new Pool({
+  connectionString,
+  ssl: isLocal ? false : { rejectUnauthorized: false },
+  max: 10,
+});
+
+export const db = drizzle(pool, { schema });
 
 export * from "./schema";
 

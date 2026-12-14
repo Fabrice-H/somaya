@@ -74,8 +74,8 @@ export async function placeOrder(input: unknown): Promise<PlaceOrderResult> {
     });
     const claimedAt = customerRecord && sessionCustomer?.id === customerRecord.id ? new Date() : null;
 
-    await db.batch([
-      db.insert(orders).values({
+    await db.transaction(async (tx) => {
+      await tx.insert(orders).values({
         id: orderId,
         orderNumber,
         customerFirstName: customer.firstName,
@@ -95,8 +95,8 @@ export async function placeOrder(input: unknown): Promise<PlaceOrderResult> {
         total: String(total),
         status: "pending",
         paymentStatus: "pending",
-      }),
-      db.insert(orderItems).values(
+      });
+      await tx.insert(orderItems).values(
         pricedLines.map((line) => ({
           orderId,
           productId: line.productId,
@@ -112,8 +112,8 @@ export async function placeOrder(input: unknown): Promise<PlaceOrderResult> {
           priceLotId: line.priceLotId,
           lineTotal: String(line.lineTotal),
         }))
-      ),
-    ]);
+      );
+    });
 
     if (customerRecord) {
       await refreshCustomerStats(customerRecord.id).catch((error: unknown) =>
