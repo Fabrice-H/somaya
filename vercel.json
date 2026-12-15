@@ -2,5 +2,8 @@
   "crons": [
     { "path": "/api/cron/reconcile", "schedule": "0 5 * * *" },
     { "path": "/api/cron/customers", "schedule": "0 6 * * *" }
+  ],
+  "redirects": [
+    { "source": "/:path*", "destination": "https://maison-somaya.com/:path*", "permanent": false }
   ]
 }
