@@ -30,9 +30,10 @@ export default async function proxy(req: NextRequest) {
 
   if (isLoginPath) {
     if (isAdmin) return NextResponse.redirect(new URL(ADMIN_HOME_PATH, req.url));
-    return loginPath === INTERNAL_LOGIN_PATH
-      ? NextResponse.next()
-      : NextResponse.rewrite(new URL(INTERNAL_LOGIN_PATH, req.url));
+    if (loginPath === INTERNAL_LOGIN_PATH) return NextResponse.next();
+    const rewriteUrl = req.nextUrl.clone();
+    rewriteUrl.pathname = INTERNAL_LOGIN_PATH;
+    return NextResponse.rewrite(rewriteUrl);
   }
 
   if (isAdminPath) {
