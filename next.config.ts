@@ -50,6 +50,13 @@ const nextConfig: NextConfig = {
       { source: "/admin/hero-banner", destination: "/admin/reglages", permanent: true },
     ];
   },
+  async rewrites() {
+    const loginPath = process.env.ADMIN_LOGIN_PATH?.trim().toLowerCase();
+    if (loginPath && /^\/[a-z0-9][a-z0-9-]{7,63}$/.test(loginPath) && !loginPath.startsWith("/admin")) {
+      return [{ source: loginPath, destination: "/admin/login" }];
+    }
+    return [];
+  },
   images: {
     remotePatterns: [
       {
